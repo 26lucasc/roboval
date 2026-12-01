@@ -123,7 +123,7 @@
       <div class="videos" id="video-grid"></div>
     </section>
 
-    <!-- 7. Limitations, ethics, credit -->
+    <!-- 7. Limitations, credit -->
     <section id="limits" class="wrap prose">
       <h2>Limitations</h2>
       <ul>
@@ -133,12 +133,6 @@
         <li><strong>The weakened policy is synthetic.</strong> It is the same network with an extra 50&nbsp;ms action delay, tuned so it never falls without a push in the tested friction and mass range.</li>
         <li><strong>Mildness = impulse.</strong> This ignores where on the body the push lands and how fast it builds up. Pushes only act on the pelvis.</li>
         <li><strong>Claim checks test the claims, not the analyst's judgement.</strong> v1 shows the reported boundaries are knife-edges; v2 shows the failure modes themselves are real.</li>
-      </ul>
-      <h2>Ethics</h2>
-      <ul>
-        <li>The goal is <strong>finding failures before people do</strong>: a red-team for robots that may walk near humans. Results are framed so they can't be mistaken for a safety certificate, and every report carries that warning.</li>
-        <li>LLM-written analysis can be confidently wrong. That's why every claim is re-checked in simulation, and the one wrong cause we found (low friction blamed for a fall that also happens at normal friction) is shown, not hidden.</li>
-        <li>Only simulated robots were pushed. The disturbance parameters describe test conditions, not ways to harm real robots or people.</li>
       </ul>
       <h2>Credits</h2>
       <p>Robot model, pretrained G1 walking policy and MuJoCo deployment code come from <a href="https://github.com/unitreerobotics/unitree_rl_gym">unitreerobotics/unitree_rl_gym</a> (BSD 3-Clause, © Unitree Robotics), used with small modifications. Physics by <a href="https://mujoco.org">MuJoCo</a>. Charts by <a href="https://www.chartjs.org">Chart.js</a>. Agents: <span id="model-name"></span> via the Anthropic API.</p>
