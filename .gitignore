@@ -3,3 +3,4 @@
 __pycache__/
 results/videos/
 *.mp4
+!docs/videos/*.mp4
