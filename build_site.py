@@ -32,7 +32,7 @@ SEEDS = [1, 2, 3]
 # is loaded from the log (rounded values can flip a boundary case) and re-rendered.
 VIDEOS = [
     ("normal_agent_mildest", "normal", "agent_normal_run3.jsonl", 26,
-     "Normal policy, the mildest fall the agent found: 95 N for 0.3 s from the left (28.5 N·s)."),
+     "Normal policy, the mildest fall the agent found: 95 N for 0.3 s, shoving it to its left (28.5 N·s)."),
     ("weakened_agent_mildest", "weakened", "agent_weakened_run3.jsonl", 13,
      "Weakened policy, the mildest fall the agent found: 100 N for 0.15 s (15 N·s)."),
     ("normal_agent_short_hard", "normal", "agent_normal_run3.jsonl", 6,
