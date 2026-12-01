@@ -56,6 +56,17 @@ DEFAULT_SCENARIO = {
     "action_delay_ms": 0.0,
 }
 
+# Allowed search ranges for the red-team agent and random-search baseline (min, max).
+SCENARIO_RANGES = {
+    "push_force_N": (0.0, 400.0),
+    "push_dir_deg": (0.0, 360.0),
+    "push_time_s": (1.0, 8.0),
+    "push_duration_s": (0.05, 0.3),
+    "friction_scale": (0.2, 1.2),
+    "added_torso_mass_kg": (0.0, 15.0),
+    "action_delay_ms": (0.0, 30.0),
+}
+
 with open(os.path.join(DEPLOY_DIR, "configs", "g1.yaml")) as f:
     CFG = yaml.safe_load(f)
 for _k in ("policy_path", "xml_path"):
