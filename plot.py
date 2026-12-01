@@ -224,6 +224,60 @@ def summary_table(run, data):
     return "\n".join(lines)
 
 
+def claims_section():
+    """Claim-verification tables from results/claims_<run>_<policy>.json (verify_claims.py)."""
+    import glob
+    import re
+
+    files = sorted(glob.glob(os.path.join(RES, "claims_*_*.json")))
+    files = [f for f in files if not f.endswith("_calls.jsonl")]
+    if not files:
+        return ""
+    rows, overall = [], []
+    for path in files:
+        d = load_json(path)
+        claims = d["claims"]
+        for i, c in enumerate(claims, 1):
+            text = re.sub(r"[*|]", "", c["claim"]).replace("\n", " ").strip()
+            text = text if len(text) <= 120 else text[:117].rstrip() + "..."
+            fc = c["fact_check"]
+            fact = "ok" if fc["status"] == "ok" else "misreported: " + "; ".join(fc["issues"])
+            rb, cc = c["robustness"], c["cause_check"]
+            holds = f"{rb['falls']}/{rb['n']} ({'holds' if rb['holds'] else 'fails'})" if rb else f"- ({c.get('skipped', 'n/a')})"
+            if cc is None:
+                cause = f"- ({c['claimed_cause']})"
+            elif cc["confirmed"] is None:
+                cause = f"n/a ({c['claimed_cause']}: {cc['note']})"
+            else:
+                cause = f"{'yes' if cc['confirmed'] else 'NO'} ({c['claimed_cause']}: {cc['reset']})"
+            rows.append(f"| {d['run']} | {d['policy']} | {i} | {text} | {fact} | {holds} | {cause} |")
+        n = len(claims)
+        testable = [c for c in claims if c["robustness"]]
+        held = sum(c["held_up"] for c in claims)
+        fact_ok = sum(c["fact_check"]["status"] == "ok" for c in claims)
+        conf = sum(bool(c["cause_check"] and c["cause_check"]["confirmed"]) for c in claims)
+        conf_n = sum(bool(c["cause_check"] and c["cause_check"]["confirmed"] is not None) for c in claims)
+        overall.append(f"| {d['run']} | {d['policy']} | {n} | {len(testable)} | {fact_ok}/{n} | "
+                       f"{held}/{n} | **{100 * held / n:.0f}%** | {conf}/{conf_n} |")
+    return "\n".join([
+        "## Claim verification (verify_claims.py)", "",
+        "Each failure mode in the analyst's report, checked against the simulator. "
+        "**Fact check**: cited scenarios exist and fell as stated, quoted numbers match the log. "
+        "**Holds**: falls in 5 variations of the claim's mildest cited scenario "
+        "(force ×0.9–1.1, push time ±0.2 s, direction ±10°, jittered together); holds if ≥ 4/5. "
+        "**Cause confirmed**: the base scenario no longer falls once the claimed cause is set back to normal. "
+        "A claim **held up** if its fact check passed and it holds.", "",
+        "| Run | Policy | Claims | Testable | Fact check ok | Held up | % held up | Cause confirmed |",
+        "|---|---|---|---|---|---|---|---|", *overall, "",
+        "| Run | Policy | # | Claim | Fact check | Holds (x/5) | Cause confirmed |",
+        "|---|---|---|---|---|---|---|", *rows])
+
+
+def load_json(path):
+    with open(path) as f:
+        return json.load(f)
+
+
 def main():
     style()
     runs = list(RUNS)
@@ -232,6 +286,9 @@ def main():
     outs.append(chart_side_by_side(runs, all_data))
 
     text = "# Agent vs random search\n\n" + "\n\n".join(summary_table(run, all_data[run]) for run in runs) + "\n"
+    claims = claims_section()
+    if claims:
+        text += "\n" + claims + "\n"
     with open(os.path.join(RES, "summary.md"), "w") as f:
         f.write(text)
     print(text)

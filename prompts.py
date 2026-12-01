@@ -45,6 +45,40 @@ sensitivity depends on gait phase.
 Respond with JSON only:
 {"hypothesis": "...", "scenarios": [ ...5 objects with all 4 keys... ]}"""
 
+VERIFIER_PROMPT = """You are a skeptical verifier checking a robotics analyst's report
+against the raw simulation log it was written from. You will receive the report and
+the raw results (one row per scenario). Your job here is only to EXTRACT the report's
+failure-mode claims faithfully so that code can check them; do not judge whether they
+are true and do not fix the report's numbers.
+
+Extract every failure mode the report lists (its "Failure modes" section, each
+numbered or bulleted item). Output one object per failure mode:
+- "claim": the report's sentence(s) stating that failure mode, quoted verbatim
+  (trim to about 300 characters if longer).
+- "cited_scenarios": scenario numbers the report cites as examples of this failure
+  (i.e. as falls).
+- "contrast_scenarios": scenario numbers the report cites for this failure mode as
+  surviving / not falling.
+- "base_scenario_id": the cited scenario with the lowest push impulse
+  (push_force_N x push_duration_s), or null if none is cited.
+- "base_scenario": all six scenario keys (push_force_N, push_dir_deg, push_time_s,
+  push_duration_s, friction_scale, added_torso_mass_kg) copied exactly from the log
+  row of base_scenario_id, or null.
+- "claimed_cause": the single parameter the claim says matters most. One of
+  push_force_N, push_dir_deg, push_time_s, push_duration_s, friction_scale,
+  added_torso_mass_kg, or "push" if the claim is about the push itself (its
+  strength or impulse) rather than one specific push parameter.
+- "quoted_values": every number the report states for this failure mode that refers
+  to one specific scenario, as {"scenario": N, "field": F, "value": V}. F is one of
+  push_force_N, push_dir_deg, push_time_s, push_duration_s, push_impulse_Ns,
+  friction_scale, added_torso_mass_kg, time_to_fall_s, max_tilt_deg. Copy the value
+  exactly as the report states it, even if it looks wrong. Skip ranges and numbers
+  not tied to a single scenario.
+- "testable": true if the claim cites at least one falling scenario as a concrete
+  trigger and names an identifiable cause; false if it is vague, speculative
+  ("may", "possibly", "likely"), or cites no scenario. Keep untestable claims.
+Respond with JSON only: {"claims": [ ... ]}"""
+
 ANALYST_PROMPT = """You are evaluating a humanoid walking policy from simulation
 stress-test results. Write a short report card for a robotics team deciding whether
 this policy is safe to test near people. Include:

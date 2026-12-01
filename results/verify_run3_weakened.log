@@ -1,0 +1,7 @@
+Extracting claims from report_weakened_run3.md
+  [claude-sonnet-5-5] in=7248 out=2882
+  [1] fact=ok holds=1/5 cause(push_dir_deg)=True | Leftward (90°) push causes an unrecovered topple. Mildest trigger: 15 N·s, 100 N × 0.15 s,
+  [2] fact=ok holds=- cause(push)=- | Falls are delayed, not immediate. The robot stays up for roughly 1.6–3.3 s after the push 
+  [3] fact=ok holds=0/5 cause(push_time_s)=True | Gait-phase sensitivity (a modifier of mode 1, not a separate failure). The same 15 N·s, 10
+  [4] fact=ok holds=- cause(push)=- | No further distinct failure modes are supported by the data. The lowest impulse that fell 
+0/4 claims held up. Wrote /Users/lucaschen/Desktop/roboval/results/claims_run3_weakened.json

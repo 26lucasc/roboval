@@ -1,0 +1,7 @@
+Extracting claims from report_normal_run3.md
+  [claude-sonnet-5-5] in=7161 out=3132
+  [1] fact=ok holds=0/5 cause(push_dir_deg)=True | All 9 falls share one condition: a **leftward (90°) push starting at t ≈ 3.0 s**. The fall
+  [2] fact=ok holds=- cause(push)=- | Falls were not immediate. Scenario 26 fell 1.4 s after the push began (4.42 s), and the ot
+  [3] fact=ok holds=- cause(push_time_s)=- | **Timing and direction sensitivity:** the same 30 N·s push (300 N × 0.1 s) at t = 3.4 s di
+  [4] fact=ok holds=2/5 cause(push)=True | **Non-monotonic evidence:** scenarios 9 and 10 survived 30 N·s, but scenario 26 fell at 28
+0/4 claims held up. Wrote /Users/lucaschen/Desktop/roboval/results/claims_run3_normal.json
