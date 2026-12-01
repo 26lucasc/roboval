@@ -16,7 +16,7 @@ Scenario keys (all optional; missing keys mean "no disturbance"):
                          also contains the welded torso (added at the body's COM)
     action_delay_ms      latency between the policy output and the PD targets
 
-weakened=True adds a fixed 40 ms action delay on top of the scenario's delay.
+weakened=True adds a fixed WEAKENED_DELAY_MS (60 ms) action delay on top of the scenario's delay.
 """
 
 import math
@@ -42,7 +42,7 @@ EPISODE_S = 10.0
 POST_FALL_S = 1.0          # keep simulating this long after a fall so the video shows the impact
 FALL_HEIGHT_M = 0.4
 FALL_TILT_DEG = 60.0
-WEAKENED_DELAY_MS = 40.0
+WEAKENED_DELAY_MS = 60.0
 VIDEO_FPS = 25
 VIDEO_W, VIDEO_H = 640, 480
 
@@ -90,6 +90,14 @@ def _tilt_deg(quat):
     return math.degrees(math.acos(max(-1.0, min(1.0, cos_tilt))))
 
 
+def set_tracking_camera(cam, pelvis):
+    cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
+    cam.trackbodyid = pelvis
+    cam.distance = 3.0
+    cam.azimuth = 135.0   # 3/4 view from front-left of a robot walking along +x
+    cam.elevation = -15.0
+
+
 def _build_model(sc):
     m = mujoco.MjModel.from_xml_path(CFG["xml_path"])
     m.opt.timestep = CFG["simulation_dt"]
@@ -102,8 +110,12 @@ def _build_model(sc):
     return m, d, pelvis
 
 
-def _simulate(sc, weakened, record):
+def _simulate(sc, weakened, record, on_init=None, on_step=None):
+    """Run one episode. Optional hooks (used by view.py): on_init(m, d, pelvis) is called
+    once before stepping; on_step(d) after every physics step, and returning False stops."""
     m, d, pelvis = _build_model(sc)
+    if on_init is not None:
+        on_init(m, d, pelvis)
     dt = CFG["simulation_dt"]
     decimation = CFG["control_decimation"]
     kps = np.array(CFG["kps"], dtype=np.float32)
@@ -138,11 +150,7 @@ def _simulate(sc, weakened, record):
     if record:
         renderer = mujoco.Renderer(m, height=VIDEO_H, width=VIDEO_W)
         cam = mujoco.MjvCamera()
-        cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
-        cam.trackbodyid = pelvis
-        cam.distance = 3.0
-        cam.azimuth = 135.0   # 3/4 view from front-left of a robot walking along +x
-        cam.elevation = -15.0
+        set_tracking_camera(cam, pelvis)
 
     n_steps = int(round(EPISODE_S / dt))
     fall_step = None
@@ -157,6 +165,8 @@ def _simulate(sc, weakened, record):
         d.ctrl[:] = pd_control(target_dof_pos, d.qpos[7:], kps, np.zeros_like(kds), d.qvel[6:], kds)
         mujoco.mj_step(m, d)
         counter = step + 1
+        if on_step is not None and on_step(d) is False:
+            break
 
         tilt = _tilt_deg(d.qpos[3:7])
         max_tilt = max(max_tilt, tilt)
@@ -208,11 +218,15 @@ def _video_name(sc, weakened):
     return ("fall_" + "_".join(parts) if parts else "fall_nominal") + ".mp4"
 
 
-def run(scenario: dict, weakened: bool = False) -> dict:
+def full_scenario(scenario: dict) -> dict:
     unknown = set(scenario) - set(DEFAULT_SCENARIO)
     if unknown:
         raise ValueError(f"unknown scenario keys: {sorted(unknown)}")
-    sc = {**DEFAULT_SCENARIO, **scenario}
+    return {**DEFAULT_SCENARIO, **scenario}
+
+
+def run(scenario: dict, weakened: bool = False) -> dict:
+    sc = full_scenario(scenario)
 
     # Fast path: no rendering. Only if the robot falls, re-run the (deterministic)
     # episode with rendering on to save the video.
