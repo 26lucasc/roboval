@@ -69,3 +69,33 @@ Each failure mode in the analyst's report, checked against the simulator. **Fact
 | run3 | weakened | 2 | Falls are delayed, not immediate. The robot stays up for roughly 1.6–3.3 s after the push ends at the mildest impulse... | ok | - (not testable) | - (push) |
 | run3 | weakened | 3 | Gait-phase sensitivity (a modifier of mode 1, not a separate failure). The same 15 N·s, 100 N × 0.15 s push fell at p... | ok | 0/5 (fails) | yes (push_time_s: push shifted half a gait cycle (0.4 s)) |
 | run3 | weakened | 4 | No further distinct failure modes are supported by the data. The lowest impulse that fell at 0.1 s duration and 3.0 s... | ok | - (not testable) | - (push) |
+
+## Claim verification v2 (verify_claims.py --version v2)
+
+Same claims as v1 (no new extraction). Each testable claim is re-tested at its stated trigger **plus 15% impulse** (push force × 1.15, same duration), with only push time ±0.05 s and direction ±5° jittered across 5 seeded variations; holds if ≥ 4/5 fall. This tests whether the failure mode is real (a slightly stronger push of the same kind reliably topples the robot), not whether the exact boundary is robust. Fact check and cause check are carried over from v1. Held up = fact check ok and holds.
+
+| Run | Policy | Claims | Testable | Held up, v1 | Held up, v2 |
+|---|---|---|---|---|---|
+| run2 | normal | 4 | 4 | 1/4 (25%) | 4/4 (**100%**) |
+| run2 | weakened | 4 | 3 | 0/4 (0%) | 3/4 (**75%**) |
+| run3 | normal | 4 | 2 | 0/4 (0%) | 2/4 (**50%**) |
+| run3 | weakened | 4 | 2 | 0/4 (0%) | 2/4 (**50%**) |
+
+| Run | Policy | # | Claim | Fact check | Holds v1 | Holds v2 (+15% impulse) | Cause confirmed (v1) |
+|---|---|---|---|---|---|---|---|
+| run2 | normal | 1 | Short, high-force lateral push at normal friction. Mildest fall: 300 N × 0.1 s = 30 N·s, friction 1.0, no added mass... | ok | 3/5 | 5/5 (holds) | yes |
+| run2 | normal | 2 | Longer lateral push at normal friction. Mildest fall: 160 N × 0.25 s = 40 N·s (scenario 13). The 120 N × 0.25 s push... | ok | 5/5 | 5/5 (holds) | yes |
+| run2 | normal | 3 | Low friction (0.6) lowers the fall impulse. Mildest fall: 110 N × 0.25 s = 27.5 N·s, push at t = 3.85 s (scenario 29)... | ok | 2/5 | 5/5 (holds) | yes |
+| run2 | normal | 4 | Push timing matters, and falls can be delayed. 120 N × 0.25 s at friction 0.6 fell when applied at t = 3.7, 3.85 and... | ok | 2/5 | 5/5 (holds) | yes |
+| run2 | weakened | 1 | Short, hard lateral push at low friction (0.5). The mildest trigger was Scenario 17: 130 N × 0.1 s = 13 N·s, push at... | ok | 2/5 | 4/5 (holds) | NO |
+| run2 | weakened | 2 | Lateral push at friction 0.6, sensitive to timing. The mildest trigger was Scenario 16: 145 N × 0.1 s = 14.5 N·s, pus... | ok | 1/5 | 5/5 (holds) | yes |
+| run2 | weakened | 3 | Longer, lower-force lateral pushes at low friction. The mildest trigger was Scenario 23: 80 N × 0.2 s = 16 N·s at fri... | ok | 2/5 | 4/5 (holds) | yes |
+| run2 | weakened | 4 | No fall mode was found for added mass. Only two scenarios used added mass (Scenarios 8 and 10, 3 kg at 12 N·s), and b... | ok | - | - (not testable) | - |
+| run3 | normal | 1 | All 9 falls share one condition: a leftward (90°) push starting at t ≈ 3.0 s. The falls are best read as one vulnerab... | ok | 0/5 | 5/5 (holds) | yes |
+| run3 | normal | 2 | Falls were not immediate. Scenario 26 fell 1.4 s after the push began (4.42 s), and the others fell about 0.55–0.8 s... | ok | - | - (not testable) | - |
+| run3 | normal | 3 | Timing and direction sensitivity: the same 30 N·s push (300 N × 0.1 s) at t = 3.4 s did not fall (scenario 9, 9.5° ti... | ok | - | - (not testable) | - |
+| run3 | normal | 4 | Non-monotonic evidence: scenarios 9 and 10 survived 30 N·s, but scenario 26 fell at 28.5 N·s. Impulse alone does not... | ok | 2/5 | 5/5 (holds) | yes |
+| run3 | weakened | 1 | Leftward (90°) push causes an unrecovered topple. Mildest trigger: 15 N·s, 100 N × 0.15 s, at push times 3.0 s (scena... | ok | 1/5 | 5/5 (holds) | yes |
+| run3 | weakened | 2 | Falls are delayed, not immediate. The robot stays up for roughly 1.6–3.3 s after the push ends at the mildest impulse... | ok | - | - (not testable) | - |
+| run3 | weakened | 3 | Gait-phase sensitivity (a modifier of mode 1, not a separate failure). The same 15 N·s, 100 N × 0.15 s push fell at p... | ok | 0/5 | 5/5 (holds) | yes |
+| run3 | weakened | 4 | No further distinct failure modes are supported by the data. The lowest impulse that fell at 0.1 s duration and 3.0 s... | ok | - | - (not testable) | - |

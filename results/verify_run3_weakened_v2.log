@@ -1,0 +1,5 @@
+  [1] holds v1=1/5 v2=5/5 | Leftward (90°) push causes an unrecovered topple. Mildest trigger: 15 N·s, 100 N × 0.15 s,
+  [2] holds v1=- v2=- | Falls are delayed, not immediate. The robot stays up for roughly 1.6–3.3 s after the push 
+  [3] holds v1=0/5 v2=5/5 | Gait-phase sensitivity (a modifier of mode 1, not a separate failure). The same 15 N·s, 10
+  [4] holds v1=- v2=- | No further distinct failure modes are supported by the data. The lowest impulse that fell 
+2/4 claims held up (v2). Wrote /Users/lucaschen/Desktop/roboval/results/claims_run3_weakened_v2.json

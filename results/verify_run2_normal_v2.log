@@ -1,0 +1,5 @@
+  [1] holds v1=3/5 v2=5/5 | **Short, high-force lateral push at normal friction.** Mildest fall: 300 N × 0.1 s = 30 N·
+  [2] holds v1=5/5 v2=5/5 | **Longer lateral push at normal friction.** Mildest fall: 160 N × 0.25 s = 40 N·s (scenari
+  [3] holds v1=2/5 v2=5/5 | **Low friction (0.6) lowers the fall impulse.** Mildest fall: 110 N × 0.25 s = 27.5 N·s, p
+  [4] holds v1=2/5 v2=5/5 | **Push timing matters, and falls can be delayed.** 120 N × 0.25 s at friction 0.6 fell whe
+4/4 claims held up (v2). Wrote /Users/lucaschen/Desktop/roboval/results/claims_run2_normal_v2.json

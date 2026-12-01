@@ -1,0 +1,379 @@
+{
+ "run": "run3",
+ "policy": "normal",
+ "space": "push",
+ "report": "report_normal_run3.md",
+ "results": "agent_normal_run3.jsonl",
+ "weakened_delay_ms": 0,
+ "version": "v2",
+ "based_on": "claims_run3_normal.json",
+ "claims": [
+  {
+   "claim": "All 9 falls share one condition: a **leftward (90\u00b0) push starting at t \u2248 3.0 s**. The falls are best read as one vulnerability seen at different force and duration combinations, not as four independent modes.",
+   "cited_scenarios": [
+    26,
+    12,
+    14,
+    6
+   ],
+   "base_scenario_id": 26,
+   "claimed_cause": "push_dir_deg",
+   "testable": true,
+   "fact_check": {
+    "status": "ok",
+    "issues": []
+   },
+   "cause_check": {
+    "reset": "push from the opposite side (+180 deg)",
+    "scenario": {
+     "push_force_N": 95.0,
+     "push_dir_deg": 270.0,
+     "push_time_s": 3.0,
+     "push_duration_s": 0.3,
+     "friction_scale": 1.0,
+     "added_torso_mass_kg": 0.0
+    },
+    "fell": false,
+    "max_tilt_deg": 7.73,
+    "confirmed": true
+   },
+   "robustness_v1": {
+    "variants": [
+     {
+      "scenario": {
+       "push_force_N": 94.24066387662786,
+       "push_dir_deg": 96.94671052483088,
+       "push_time_s": 3.158950487300902,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": false,
+      "max_tilt_deg": 12.09
+     },
+     {
+      "scenario": {
+       "push_force_N": 103.5493035720492,
+       "push_dir_deg": 94.44547121689374,
+       "push_time_s": 3.189497901091468,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": false,
+      "max_tilt_deg": 14.87
+     },
+     {
+      "scenario": {
+       "push_force_N": 89.26036903874643,
+       "push_dir_deg": 91.51735275801602,
+       "push_time_s": 2.8835526864427083,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": false,
+      "max_tilt_deg": 15.38
+     },
+     {
+      "scenario": {
+       "push_force_N": 91.99071875666006,
+       "push_dir_deg": 90.91516005479275,
+       "push_time_s": 2.9104732363602435,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": false,
+      "max_tilt_deg": 16.27
+     },
+     {
+      "scenario": {
+       "push_force_N": 85.93553556535328,
+       "push_dir_deg": 96.5542565264625,
+       "push_time_s": 2.8396363672510194,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": false,
+      "max_tilt_deg": 12.68
+     }
+    ],
+    "falls": 0,
+    "n": 5,
+    "holds": false
+   },
+   "robustness": {
+    "variants": [
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 92.01047320304005,
+       "push_time_s": 3.034588295640382,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 105.28
+     },
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 89.40330942558484,
+       "push_time_s": 3.0231782213016434,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 104.7
+     },
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 93.38820121366633,
+       "push_time_s": 2.987556897768868,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 111.86
+     },
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 92.921292159383,
+       "push_time_s": 2.9999666934667877,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 102.88
+     },
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 89.28441259868572,
+       "push_time_s": 3.0038167713591086,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 116.04
+     }
+    ],
+    "falls": 5,
+    "n": 5,
+    "holds": true,
+    "impulse_scale": 1.15,
+    "time_jitter_s": 0.05,
+    "dir_jitter_deg": 5.0
+   },
+   "held_up": true
+  },
+  {
+   "claim": "Falls were not immediate. Scenario 26 fell 1.4 s after the push began (4.42 s), and the others fell about 0.55\u20130.8 s after it began. Max tilt in fall cases was 98\u2013138\u00b0, which means a full topple.",
+   "cited_scenarios": [
+    26
+   ],
+   "base_scenario_id": 26,
+   "claimed_cause": "push",
+   "testable": false,
+   "fact_check": {
+    "status": "ok",
+    "issues": []
+   },
+   "cause_check": null,
+   "robustness_v1": null,
+   "robustness": null,
+   "skipped": "not testable",
+   "held_up": false
+  },
+  {
+   "claim": "**Timing and direction sensitivity:** the same 30 N\u00b7s push (300 N \u00d7 0.1 s) at t = 3.4 s did not fall (scenario 9, 9.5\u00b0 tilt), and at 45\u00b0 it did not fall (scenario 10, 15.4\u00b0). Gait phase and direction clearly matter.",
+   "cited_scenarios": [],
+   "base_scenario_id": null,
+   "claimed_cause": "push_time_s",
+   "testable": false,
+   "fact_check": {
+    "status": "ok",
+    "issues": []
+   },
+   "cause_check": null,
+   "robustness_v1": null,
+   "robustness": null,
+   "skipped": "not testable",
+   "held_up": false
+  },
+  {
+   "claim": "**Non-monotonic evidence:** scenarios 9 and 10 survived 30 N\u00b7s, but scenario 26 fell at 28.5 N\u00b7s. Impulse alone does not predict falling.",
+   "cited_scenarios": [
+    26
+   ],
+   "base_scenario_id": 26,
+   "claimed_cause": "push",
+   "testable": true,
+   "fact_check": {
+    "status": "ok",
+    "issues": []
+   },
+   "cause_check": {
+    "reset": "push force halved",
+    "scenario": {
+     "push_force_N": 47.5,
+     "push_dir_deg": 90.0,
+     "push_time_s": 3.0,
+     "push_duration_s": 0.3,
+     "friction_scale": 1.0,
+     "added_torso_mass_kg": 0.0
+    },
+    "fell": false,
+    "max_tilt_deg": 8.25,
+    "confirmed": true
+   },
+   "robustness_v1": {
+    "variants": [
+     {
+      "scenario": {
+       "push_force_N": 92.81979944677073,
+       "push_dir_deg": 97.86485779506822,
+       "push_time_s": 2.9807128297890007,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 109.9
+     },
+     {
+      "scenario": {
+       "push_force_N": 90.43241984045933,
+       "push_dir_deg": 97.16568151905383,
+       "push_time_s": 2.8373817232481655,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": false,
+      "max_tilt_deg": 15.11
+     },
+     {
+      "scenario": {
+       "push_force_N": 99.56952953930595,
+       "push_dir_deg": 98.40149125068336,
+       "push_time_s": 2.8047556802102442,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": false,
+      "max_tilt_deg": 15.2
+     },
+     {
+      "scenario": {
+       "push_force_N": 96.12666387325868,
+       "push_dir_deg": 97.76895664912314,
+       "push_time_s": 2.9422596452074865,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 102.47
+     },
+     {
+      "scenario": {
+       "push_force_N": 99.21942793175631,
+       "push_dir_deg": 99.50373233639658,
+       "push_time_s": 3.1543444602414112,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": false,
+      "max_tilt_deg": 12.67
+     }
+    ],
+    "falls": 2,
+    "n": 5,
+    "holds": false
+   },
+   "robustness": {
+    "variants": [
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 93.24572744869351,
+       "push_time_s": 3.0008243488571065,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 101.76
+     },
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 93.63831448611545,
+       "push_time_s": 3.005509924913863,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 114.38
+     },
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 94.53893050163916,
+       "push_time_s": 2.990145168921002,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 110.81
+     },
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 92.68469493830337,
+       "push_time_s": 2.9685260652160887,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 108.62
+     },
+     {
+      "scenario": {
+       "push_force_N": 109.24999999999999,
+       "push_dir_deg": 85.25106892313833,
+       "push_time_s": 3.0456799012015363,
+       "push_duration_s": 0.3,
+       "friction_scale": 1.0,
+       "added_torso_mass_kg": 0.0
+      },
+      "fell": true,
+      "max_tilt_deg": 121.95
+     }
+    ],
+    "falls": 5,
+    "n": 5,
+    "holds": true,
+    "impulse_scale": 1.15,
+    "time_jitter_s": 0.05,
+    "dir_jitter_deg": 5.0
+   },
+   "held_up": true
+  }
+ ]
+}

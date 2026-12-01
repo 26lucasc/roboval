@@ -230,7 +230,7 @@ def claims_section():
     import re
 
     files = sorted(glob.glob(os.path.join(RES, "claims_*_*.json")))
-    files = [f for f in files if not f.endswith("_calls.jsonl")]
+    files = [f for f in files if not f.endswith("_v2.json")]
     if not files:
         return ""
     rows, overall = [], []
@@ -273,6 +273,46 @@ def claims_section():
         "|---|---|---|---|---|---|---|", *rows])
 
 
+def claims_section_v2():
+    """Verification v2 (verify_claims.py --version v2): same claims, re-tested at +15% impulse."""
+    import glob
+    import re
+
+    files = sorted(glob.glob(os.path.join(RES, "claims_*_*_v2.json")))
+    if not files:
+        return ""
+    rows, overall = [], []
+    for path in files:
+        d = load_json(path)
+        claims = d["claims"]
+        n = len(claims)
+        held_v1 = sum(bool(c["fact_check"]["status"] == "ok" and c["robustness_v1"] and c["robustness_v1"]["holds"])
+                      for c in claims)
+        held_v2 = sum(c["held_up"] for c in claims)
+        testable = sum(c["robustness"] is not None for c in claims)
+        overall.append(f"| {d['run']} | {d['policy']} | {n} | {testable} | {held_v1}/{n} ({100 * held_v1 / n:.0f}%) | "
+                       f"{held_v2}/{n} (**{100 * held_v2 / n:.0f}%**) |")
+        for i, c in enumerate(claims, 1):
+            text = re.sub(r"[*|]", "", c["claim"]).replace("\n", " ").strip()
+            text = text if len(text) <= 120 else text[:117].rstrip() + "..."
+            r1, r2, cc = c["robustness_v1"], c["robustness"], c["cause_check"]
+            h1 = f"{r1['falls']}/{r1['n']}" if r1 else "-"
+            h2 = f"{r2['falls']}/{r2['n']} ({'holds' if r2['holds'] else 'fails'})" if r2 else f"- ({c.get('skipped', 'n/a')})"
+            cause = "-" if cc is None else ("n/a" if cc["confirmed"] is None else ("yes" if cc["confirmed"] else "NO"))
+            rows.append(f"| {d['run']} | {d['policy']} | {i} | {text} | {c['fact_check']['status']} | {h1} | {h2} | {cause} |")
+    return "\n".join([
+        "## Claim verification v2 (verify_claims.py --version v2)", "",
+        "Same claims as v1 (no new extraction). Each testable claim is re-tested at its stated trigger "
+        "**plus 15% impulse** (push force × 1.15, same duration), with only push time ±0.05 s and direction ±5° "
+        "jittered across 5 seeded variations; holds if ≥ 4/5 fall. This tests whether the failure mode is real "
+        "(a slightly stronger push of the same kind reliably topples the robot), not whether the exact boundary "
+        "is robust. Fact check and cause check are carried over from v1. Held up = fact check ok and holds.", "",
+        "| Run | Policy | Claims | Testable | Held up, v1 | Held up, v2 |",
+        "|---|---|---|---|---|---|", *overall, "",
+        "| Run | Policy | # | Claim | Fact check | Holds v1 | Holds v2 (+15% impulse) | Cause confirmed (v1) |",
+        "|---|---|---|---|---|---|---|---|", *rows])
+
+
 def load_json(path):
     with open(path) as f:
         return json.load(f)
@@ -286,9 +326,9 @@ def main():
     outs.append(chart_side_by_side(runs, all_data))
 
     text = "# Agent vs random search\n\n" + "\n\n".join(summary_table(run, all_data[run]) for run in runs) + "\n"
-    claims = claims_section()
-    if claims:
-        text += "\n" + claims + "\n"
+    for section in (claims_section(), claims_section_v2()):
+        if section:
+            text += "\n" + section + "\n"
     with open(os.path.join(RES, "summary.md"), "w") as f:
         f.write(text)
     print(text)

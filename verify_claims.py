@@ -20,6 +20,12 @@ results/claims_<run>_<policy>.json (+ _calls.jsonl with the model that answered)
      push_time_s -> shifted half a gait cycle (+0.4 s; the gait period is 0.8 s).
    CAUSE CONFIRMED if the robot then does not fall.
 A claim "held up" if its fact check passed and it holds (>= 4/5).
+
+Version 2 (--version v2) re-tests the SAME v1 claims (read from the v1 JSON, no new
+LLM call) at their stated trigger plus 15% impulse: push force x 1.15 (duration
+unchanged), with only push_time +- 0.05 s and push_dir +- 5 deg jittered (seeded).
+Fact check and cause check are carried over from v1. Writes
+results/claims_<run>_<policy>_v2.json; v1 output is left unchanged.
 """
 
 import argparse
@@ -175,6 +181,57 @@ def robustness(base, weakened, seed):
     return {"variants": variants, "falls": falls, "n": N_VARIATIONS, "holds": falls >= HOLD_THRESHOLD}
 
 
+V2_IMPULSE_SCALE, V2_TIME_JITTER_S, V2_DIR_JITTER_DEG = 1.15, 0.05, 5.0
+
+
+def robustness_v2(base, weakened, seed):
+    rng = random.Random(seed)
+    variants = []
+    for _ in range(N_VARIATIONS):
+        sc = dict(base)
+        sc["push_force_N"] *= V2_IMPULSE_SCALE
+        sc["push_time_s"] += rng.uniform(-V2_TIME_JITTER_S, V2_TIME_JITTER_S)
+        sc["push_dir_deg"] += rng.uniform(-V2_DIR_JITTER_DEG, V2_DIR_JITTER_DEG)
+        sc = clamp_push(sc, harness.SCENARIO_RANGES)
+        r = simulate(sc, weakened)
+        variants.append({"scenario": sc, "fell": r["fell"], "max_tilt_deg": r["max_tilt_deg"]})
+    falls = sum(v["fell"] for v in variants)
+    return {"variants": variants, "falls": falls, "n": N_VARIATIONS, "holds": falls >= HOLD_THRESHOLD,
+            "impulse_scale": V2_IMPULSE_SCALE, "time_jitter_s": V2_TIME_JITTER_S, "dir_jitter_deg": V2_DIR_JITTER_DEG}
+
+
+def main_v2(args):
+    v1_path = os.path.join(RES, f"claims_{args.run}_{args.policy}.json")
+    with open(v1_path) as f:
+        v1 = json.load(f)
+    records = load_records(os.path.join(RES, v1["results"]))
+    weakened = args.policy == "weakened"
+    claims = []
+    for i, c1 in enumerate(v1["claims"], 1):
+        c = {k: c1[k] for k in ("claim", "cited_scenarios", "base_scenario_id", "claimed_cause", "testable",
+                                "fact_check", "cause_check") if k in c1}
+        c["robustness_v1"] = c1["robustness"]
+        c["robustness"] = None
+        if c1["robustness"] is None:  # untestable / no falling base in v1: same in v2
+            c["skipped"] = c1.get("skipped", "not tested in v1")
+        else:
+            base_rec = records[c1["base_scenario_id"]]
+            base = {k: base_rec["scenario"][k] for k in SCENARIO_KEYS}
+            seed = zlib.crc32(f"v2-{args.run}-{args.policy}-{i}".encode())
+            c["robustness"] = robustness_v2(base, weakened, seed)
+        c["held_up"] = bool(c["fact_check"]["status"] == "ok" and c["robustness"] and c["robustness"]["holds"])
+        rb, r1 = c["robustness"], c["robustness_v1"]
+        print(f"  [{i}] holds v1={f'{r1['falls']}/{r1['n']}' if r1 else '-'} v2={f'{rb['falls']}/{rb['n']}' if rb else '-'}"
+              f" | {c['claim'][:90]}")
+        claims.append(c)
+    out_path = os.path.join(RES, f"claims_{args.run}_{args.policy}_v2.json")
+    with open(out_path, "w") as f:
+        json.dump({**{k: v1[k] for k in ("run", "policy", "space", "report", "results", "weakened_delay_ms")},
+                   "version": "v2", "based_on": os.path.basename(v1_path), "claims": claims}, f, indent=1)
+    held = sum(c["held_up"] for c in claims)
+    print(f"{held}/{len(claims)} claims held up (v2). Wrote {out_path}")
+
+
 def cause_check(base, cause, weakened):
     sc = dict(base)
     if cause == "friction_scale":
@@ -201,7 +258,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", choices=list(RUN_FILES), required=True)
     ap.add_argument("--policy", choices=["normal", "weakened"], required=True)
+    ap.add_argument("--version", choices=["v1", "v2"], default="v1")
     args = ap.parse_args()
+    if args.version == "v2":
+        return main_v2(args)
 
     files = RUN_FILES[args.run]
     results_path = os.path.join(RES, files["results"].format(p=args.policy))

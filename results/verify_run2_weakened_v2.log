@@ -1,0 +1,5 @@
+  [1] holds v1=2/5 v2=4/5 | **Short, hard lateral push at low friction (0.5).** The mildest trigger was Scenario 17: 1
+  [2] holds v1=1/5 v2=5/5 | **Lateral push at friction 0.6, sensitive to timing.** The mildest trigger was Scenario 16
+  [3] holds v1=2/5 v2=4/5 | **Longer, lower-force lateral pushes at low friction.** The mildest trigger was Scenario 2
+  [4] holds v1=- v2=- | **No fall mode was found for added mass.** Only two scenarios used added mass (Scenarios 8
+3/4 claims held up (v2). Wrote /Users/lucaschen/Desktop/roboval/results/claims_run2_weakened_v2.json
