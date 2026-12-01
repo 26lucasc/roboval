@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>RoboVal: AI Red-Team for Humanoid Walking</title>
   <meta name="description" content="An AI red-team agent that searches for the mildest pushes that make a simulated Unitree G1 humanoid fall, compared with random search, with every claim re-checked in simulation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&family=Silkscreen:wght@400;700&display=swap">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="data.js" defer></script>
@@ -13,7 +16,20 @@
 <body>
   <header class="site-header">
     <nav class="wrap nav">
-      <a class="brand" href="#top">RoboVal</a>
+      <a class="brand" href="#top" aria-label="RoboVal home">
+        <svg class="mark" viewBox="0 0 9 9" aria-hidden="true" shape-rendering="crispEdges">
+          <rect width="9" height="9" fill="currentColor"/>
+          <g fill="var(--bg)">
+            <rect x="4" y="1" width="1" height="1"/>
+            <rect x="2" y="2" width="5" height="1"/>
+            <rect x="2" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/>
+            <rect x="2" y="4" width="5" height="1"/>
+            <rect x="3" y="5" width="3" height="1"/>
+            <rect x="3" y="6" width="1" height="2"/><rect x="5" y="6" width="1" height="2"/>
+          </g>
+        </svg>
+        <span>roboval</span>
+      </a>
       <div class="nav-links">
         <a href="#reports">Report cards</a>
         <a href="#timeline">AI timeline</a>
@@ -22,15 +38,20 @@
         <a href="#videos">Videos</a>
         <a href="#limits">Limits</a>
       </div>
+      <a class="btn btn-dark nav-cta" href="https://github.com/26lucasc/roboval">Code ↗</a>
     </nav>
   </header>
 
   <main id="top">
     <!-- 1. Hero -->
     <section class="hero wrap">
-      <p class="eyebrow">CS 193T final project</p>
-      <h1>RoboVal: an AI red-team for humanoid walking</h1>
-      <p class="lede">An LLM agent designs disturbances to find the <strong>mildest push</strong> that knocks over a simulated Unitree&nbsp;G1 walking policy. We compare it with random search and re-check every claim it makes in simulation.</p>
+      <p class="eyebrow">CS 193T · AI red-team for humanoid walking</p>
+      <h1 class="pixel-title" aria-label="Push it until it falls.">Push it<br>until it<br>falls.<span class="cursor" aria-hidden="true"></span></h1>
+      <p class="lede">RoboVal lets an LLM agent design shoves for a simulated Unitree&nbsp;G1 walking policy, hunting for the <strong>mildest push</strong> that knocks it over. We race it against random search, grade the policy, then re-check every claim the AI makes in simulation.</p>
+      <div class="actions">
+        <a class="btn btn-dark btn-accent" href="#edge">See the results ↓</a>
+        <a class="btn btn-light" href="https://github.com/26lucasc/roboval">Read the code ↗</a>
+      </div>
       <p class="key-result" id="key-result"></p>
       <div class="tiles" id="hero-tiles"></div>
       <p class="fine">Run 3 (push-only search), 30 simulated episodes per method. Mildness = push impulse (force × duration, N·s); lower is milder. Answer key = our own force sweep.</p>

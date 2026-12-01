@@ -65,12 +65,14 @@
   function renderScatter(policy) {
     scatterPolicy = policy;
     if (!window.Chart) return;
+    Chart.defaults.font.family = '"IBM Plex Mono", ui-monospace, Menlo, monospace';
+    Chart.defaults.font.size = 12;
     const agent = cssVar("--agent"), random = cssVar("--random"), surface = cssVar("--surface");
     const text2 = cssVar("--text-2"), grid = cssVar("--border"), ink = cssVar("--text");
     const S = D.scatter[policy];
     const pts = (arr, who) => arr.map((s) => ({ x: s.time, y: s.impulse, s, who }));
     const ds = (label, data, color, filled) => ({
-      label, data, pointRadius: 5, pointHoverRadius: 8, pointHitRadius: 10, borderWidth: 2,
+      label, data, pointStyle: "rect", pointRadius: 5, pointHoverRadius: 8, pointHitRadius: 10, borderWidth: 2,
       borderColor: color, backgroundColor: filled ? color : surface, showLine: false,
     });
     const truth = D.truth[policy];
