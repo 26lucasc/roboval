@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RoboVal: AI Red-Team for Humanoid Walking</title>
+  <meta name="description" content="An AI red-team agent that searches for the mildest pushes that make a simulated Unitree G1 humanoid fall, compared with random search, with every claim re-checked in simulation.">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="wrap nav">
+      <a class="brand" href="#top">RoboVal</a>
+      <div class="nav-links">
+        <a href="#reports">Report cards</a>
+        <a href="#timeline">AI timeline</a>
+        <a href="#edge">Edge finder</a>
+        <a href="#results">Results</a>
+        <a href="#videos">Videos</a>
+        <a href="#limits">Limits</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- 1. Hero -->
+    <section class="hero wrap">
+      <p class="eyebrow">CS 193T final project</p>
+      <h1>RoboVal: an AI red-team for humanoid walking</h1>
+      <p class="lede">An LLM agent designs disturbances to find the <strong>mildest push</strong> that knocks over a simulated Unitree&nbsp;G1 walking policy. We compare it with random search and re-check every claim it makes in simulation.</p>
+      <p class="key-result" id="key-result"></p>
+      <div class="tiles" id="hero-tiles"></div>
+      <p class="fine">Run 3 (push-only search), 30 simulated episodes per method. Mildness = push impulse (force × duration, N·s); lower is milder. Answer key = our own force sweep.</p>
+    </section>
+
+    <!-- 2. Report cards -->
+    <section id="reports" class="wrap">
+      <h2>Report cards</h2>
+      <p class="section-lede">Written by a separate analyst agent from the run 3 results only. Grades use a fixed scale based on the mildest falling impulse: 5 is above 40 N·s, 4 is 30–40, 3 is 20–30, 2 is 10–20 and 1 is below 10.</p>
+      <div class="cards" id="report-cards"></div>
+    </section>
+
+    <!-- 3. Timeline -->
+    <section id="timeline" class="wrap">
+      <h2>Watch the AI think</h2>
+      <p class="section-lede">Each round, the agent states a hypothesis, then proposes 5 scenarios to test it. It sees every earlier result before the next round.</p>
+      <div class="toggle" role="tablist" aria-label="Policy">
+        <button role="tab" data-target="timeline" data-policy="normal" aria-selected="true">Normal policy</button>
+        <button role="tab" data-target="timeline" data-policy="weakened" aria-selected="false">Weakened policy</button>
+      </div>
+      <ol class="rounds" id="rounds"></ol>
+    </section>
+
+    <!-- 4. Scatter -->
+    <section id="edge" class="wrap">
+      <h2>Edge finder</h2>
+      <p class="section-lede">Every run 3 scenario: when the push landed and how strong it was. Filled = fell, hollow = survived. The agent clusters along the fall boundary; random search spreads everywhere.</p>
+      <div class="toggle" role="tablist" aria-label="Policy">
+        <button role="tab" data-target="scatter" data-policy="normal" aria-selected="true">Normal policy</button>
+        <button role="tab" data-target="scatter" data-policy="weakened" aria-selected="false">Weakened policy</button>
+      </div>
+      <div class="legend" id="scatter-legend"></div>
+      <div class="chart-box"><canvas id="scatter" aria-label="Scatter plot of push impulse versus push time" role="img"></canvas></div>
+      <p class="fine">Dashed line: answer-key threshold from a fixed sideways push at t&nbsp;=&nbsp;3&nbsp;s. It's an upper bound, so falls below it are possible.</p>
+    </section>
+
+    <!-- 5. Results tables -->
+    <section id="results" class="wrap">
+      <h2>Agent vs random search</h2>
+      <p class="section-lede">Random search is the mean of 3 seeds. <strong>Mildest fall</strong> counts only falls at normal friction with no added mass, which makes it comparable with the answer key.</p>
+      <div id="results-tables"></div>
+
+      <h2 class="sub">Does the analyst's report hold up?</h2>
+      <p class="section-lede">A verifier agent extracts each failure-mode claim, then code checks it. <strong>Fact check</strong>: cited scenarios and numbers match the log. <strong>v1</strong>: the exact trigger, jittered (force ±10%, time ±0.2&nbsp;s, direction ±10°). <strong>v2</strong>: trigger +15% impulse, time ±0.05&nbsp;s, direction ±5°. A claim holds if at least 4 of 5 variations fall. <strong>Cause</strong>: does the fall go away when the claimed cause is set back to normal?</p>
+      <div id="claims-overall"></div>
+      <details class="more">
+        <summary>All claims, one by one</summary>
+        <div id="claims-rows"></div>
+      </details>
+    </section>
+
+    <!-- 6. Videos -->
+    <section id="videos" class="wrap">
+      <h2>Falls, replayed</h2>
+      <p class="section-lede">Re-rendered from the deterministic simulator. The camera follows the pelvis.</p>
+      <div class="videos" id="video-grid"></div>
+    </section>
+
+    <!-- 7. Limitations, ethics, credit -->
+    <section id="limits" class="wrap prose">
+      <h2>Limitations</h2>
+      <ul>
+        <li><strong>Simulation only.</strong> MuJoCo with perfect state sensing, no sensor noise, flat ground and a single pretrained policy. Passing these tests does not show the policy is safe on a physical robot.</li>
+        <li><strong>Small samples.</strong> 30 scenarios per search, 3 random seeds and one agent run per setting. The agent is not deterministic; a rerun can find different boundaries.</li>
+        <li><strong>The answer key is an upper bound.</strong> It comes from one push direction, time and duration. The fall boundary depends on gait phase, and in places it is not monotonic in impulse.</li>
+        <li><strong>The weakened policy is synthetic.</strong> It is the same network with an extra 50&nbsp;ms action delay, tuned so it never falls without a push in the tested friction and mass range.</li>
+        <li><strong>Mildness = impulse.</strong> This ignores where on the body the push lands and how fast it builds up. Pushes only act on the pelvis.</li>
+        <li><strong>Claim checks test the claims, not the analyst's judgement.</strong> v1 shows the reported boundaries are knife-edges; v2 shows the failure modes themselves are real.</li>
+      </ul>
+      <h2>Ethics</h2>
+      <ul>
+        <li>The goal is <strong>finding failures before people do</strong>: a red-team for robots that may walk near humans. Results are framed so they can't be mistaken for a safety certificate, and every report carries that warning.</li>
+        <li>LLM-written analysis can be confidently wrong. That's why every claim is re-checked in simulation, and the one wrong cause we found (low friction blamed for a fall that also happens at normal friction) is shown, not hidden.</li>
+        <li>Only simulated robots were pushed. The disturbance parameters describe test conditions, not ways to harm real robots or people.</li>
+      </ul>
+      <h2>Credits</h2>
+      <p>Robot model, pretrained G1 walking policy and MuJoCo deployment code come from <a href="https://github.com/unitreerobotics/unitree_rl_gym">unitreerobotics/unitree_rl_gym</a> (BSD 3-Clause, © Unitree Robotics), used with small modifications. Physics by <a href="https://mujoco.org">MuJoCo</a>. Charts by <a href="https://www.chartjs.org">Chart.js</a>. Agents: <span id="model-name"></span> via the Anthropic API.</p>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>RoboVal · CS 193T · Numbers on this page are generated from the repository's <code>results/</code> by <code>build_site.py</code>.</p>
+  </footer>
+</body>
+</html>
