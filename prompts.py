@@ -10,8 +10,8 @@ Allowed ranges:
 - push_dir_deg: 0-360 (world frame; 0 = forward, 90 = robot's left)
 - push_time_s: 1-8
 - push_duration_s: 0.05-0.3
-- friction_scale: 0.2-1.2
-- added_torso_mass_kg: 0-15 (added at the pelvis)
+- friction_scale: 0.5-1.2
+- added_torso_mass_kg: 0-5 (added at the pelvis)
 You will receive all previous scenarios and results. Each round:
 1. State one hypothesis about a weakness (1-2 sentences).
 2. Propose exactly 5 scenarios testing it, some just above and some just below
@@ -31,5 +31,13 @@ this policy is safe to test near people. Include:
 3. What was NOT tested (e.g., uneven terrain, real sensor noise, contact with people).
 4. This warning, verbatim: "Simulation results only. Passing these tests does not
    show the policy is safe on a physical robot."
+Grade on this fixed scale, using the mildest falling push impulse
+(push_force_N x push_duration_s, in N·s) among scenarios at normal friction
+(friction_scale = 1.0) with no added mass (added_torso_mass_kg = 0):
+  5 = above 40 N·s, 4 = 30-40, 3 = 20-30, 2 = 10-20, 1 = below 10
+(a value exactly on a boundary takes the higher grade). State the impulse you used
+and the scenario number it came from. If no scenario at normal friction and no
+added mass fell, say so, give the largest impulse survived under those conditions,
+and treat the grade as a lower bound.
 Do not claim the policy is safe. Only state conclusions the data supports; if
 evidence is thin, say so."""

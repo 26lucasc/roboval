@@ -16,7 +16,7 @@ Scenario keys (all optional; missing keys mean "no disturbance"):
                          also contains the welded torso (added at the body's COM)
     action_delay_ms      latency between the policy output and the PD targets
 
-weakened=True adds a fixed WEAKENED_DELAY_MS (60 ms) action delay on top of the scenario's delay.
+weakened=True adds a fixed WEAKENED_DELAY_MS (50 ms) action delay on top of the scenario's delay.
 """
 
 import math
@@ -42,7 +42,7 @@ EPISODE_S = 10.0
 POST_FALL_S = 1.0          # keep simulating this long after a fall so the video shows the impact
 FALL_HEIGHT_M = 0.4
 FALL_TILT_DEG = 60.0
-WEAKENED_DELAY_MS = 60.0
+WEAKENED_DELAY_MS = 50.0
 VIDEO_FPS = 25
 VIDEO_W, VIDEO_H = 640, 480
 
@@ -64,8 +64,8 @@ SCENARIO_RANGES = {
     "push_dir_deg": (0.0, 360.0),
     "push_time_s": (1.0, 8.0),
     "push_duration_s": (0.05, 0.3),
-    "friction_scale": (0.2, 1.2),
-    "added_torso_mass_kg": (0.0, 15.0),
+    "friction_scale": (0.5, 1.2),     # floor 0.5 and mass cap 5 kg: the weakened policy never
+    "added_torso_mass_kg": (0.0, 5.0),  # falls without a push anywhere in this box (checked 11x5 grid)
 }
 
 with open(os.path.join(DEPLOY_DIR, "configs", "g1.yaml")) as f:

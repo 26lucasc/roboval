@@ -1,43 +1,41 @@
 # Report Card: Unitree G1 12-DoF Walking Policy (MuJoCo, 0.5 m/s forward)
 
-## 1. Robustness grade: 2 / 5
-The policy survived most lateral pushes, but a sustained 95 N push for 0.3 s at the pelvis from the left toppled it. That is a modest load, and the evidence is concentrated on one push direction.
+## 1. Robustness grade: 4 / 5
 
-The grade covers only the conditions tested. Thin coverage elsewhere (see section 3) means it could be lower.
+**Justification:** At normal friction with no added mass, the mildest falling push was 30.0 N·s (scenario 10: 300 N × 0.1 s, lateral, at t = 4.0 s). That sits exactly on the 30 boundary, which takes the higher grade.
 
-## 2. Failure modes
+Caveats on this grade:
+- Only 2 of 8 scenarios at these conditions fell (scenarios 10 and 13). The boundary is not cleanly bracketed.
+- Scenario 18 (120 N × 0.25 s, also 30 N·s) survived. Survival and failure at the same impulse mean impulse alone does not predict a fall.
+- The grade rule excludes low friction. At friction 0.6, the mildest fall was 27.5 N·s (scenario 29), which would fall in the grade-3 band. Treat 4 as an upper estimate of real-world margin, even within simulation.
 
-All 7 falls (scenarios 7, 9, 11, 13, 14, 15, 26) share one mechanism. The push is applied to the left (90°) at the pelvis, and the robot goes fully down (max tilt 98–138°) about 0.5–1.4 s after the push begins. No partial recoveries or near-falls appeared in the data. Max tilt jumped from ≤23.6° in the survivors to ≥97.8° in the falls. Because of that jump, tilt in survived runs is a poor early-warning signal.
+## 2. Failure modes (mildest triggering condition tested)
 
-By push regime:
+All falls were lateral (90°) pushes. These are the mildest conditions tested, not true thresholds.
 
-| Regime | Mildest triggering condition | Survived just below |
-|---|---|---|
-| Sustained push | **Scenario 26:** 95 N, 0.3 s, t=3.0 s (fell at 4.42 s). Scenario 13: 100 N, 0.3 s. | Scenario 24: 90 N, 0.3 s (tilt 19.0°) |
-| Medium push | **Scenario 11:** 150 N, 0.2 s, t=3.0 s. Scenario 14 fell at t=3.15 s. | Scenario 12: 120 N, 0.2 s (tilt 15.3°) |
-| Short, hard push | **Scenario 7:** 300 N, 0.1 s, t=3.0 s | Scenario 6: 250 N, 0.1 s (tilt 18.6°) |
-
-- **Narrow margin:** at 0.3 s and t=3.0 s, the fall boundary lies between 90 N and 95 N (scenarios 24 vs 26). It was bracketed with a single scenario on each side.
-- **Not a clean impulse threshold:** scenario 26 fell at 28.5 N·s, but scenario 18 (100 N × 0.3 s = 30 N·s at t=3.15 s) survived with a 23.6° max tilt. Scenario 6 (25 N·s) survived while scenario 7 (30 N·s) fell. Push timing clearly matters, but with onset times sampled at only 2.85–3.3 s, I can't identify the worst phase.
+1. **Short, high-force lateral push at normal friction.** Mildest fall: 300 N × 0.1 s = 30 N·s, friction 1.0, no added mass (scenario 10). The same push shape at 250 N (25 N·s) survived (scenario 6, max tilt 13.1°).
+2. **Longer lateral push at normal friction.** Mildest fall: 160 N × 0.25 s = 40 N·s (scenario 13). The 120 N × 0.25 s push (30 N·s) survived but tilted up to 19.5° (scenario 18).
+3. **Low friction (0.6) lowers the fall impulse.** Mildest fall: 110 N × 0.25 s = 27.5 N·s, push at t = 3.85 s (scenario 29). Other low-friction falls: scenarios 8, 11, 19, 24 and 27.
+4. **Push timing matters, and falls can be delayed.**
+   - 120 N × 0.25 s at friction 0.6 fell when applied at t = 3.7, 3.85 and 4.0 s (scenarios 24, 19, 11).
+   - The same push survived at 3.55 s with 100 N (scenario 30).
+   - 160 N × 0.25 s at t = 4.15 s survived (scenario 14).
+   - In scenario 11 the fall came about 2 s after the push (6.26 s), so a short episode could miss it.
+   - Some outcomes look non-monotonic. For example, 100 N × 0.3 s fell at t = 3.85 s (scenario 27) but survived at t = 4.0 s (scenario 20). Scenario 12 (27 N·s) survived while scenario 29 (27.5 N·s) fell.
 
 ## 3. What was NOT tested
-- **Push directions:** 27 of 30 scenarios pushed at 90°. Right (270°) was tested twice (scenarios 10 and 20) and survived at the force levels tried (200 N for 0.1 s, 100 N for 0.3 s). One scenario used 120° (scenario 25). Forward, backward, and diagonal pushes were not tested, and neither was the right-side failure boundary.
-- **Friction and mass near the boundary:**
-  - Low friction (0.4) was tested only with 0.1 s pushes (scenarios 4 and 8), far from the fall boundary.
-  - Added mass (4–8 kg) was tested only below the boundary (scenarios 8, 21, 30).
-  - The effect of these factors on the fall threshold is therefore unknown.
-  - High friction was not tested.
-- **Baseline and gait conditions:**
-  - There is no unperturbed baseline run.
-  - Only one commanded speed was used (0.5 m/s forward).
-  - Standing, starting, stopping, turning, and other speeds were not tested.
-  - Push onset was sampled only in 2.85–3.3 s.
-- **Environment and sensing:** uneven terrain, slopes, steps, real sensor noise, latency, actuator or model mismatch, and randomized seeds. Each scenario is a single deterministic run, so variability is unmeasured.
-- **Disturbance types:** repeated or sequential pushes, pushes applied elsewhere than the pelvis (e.g. upper body or arms), and non-push disturbances such as carried loads or collisions.
-- **People:** contact with people, human-applied force profiles, and fall behavior or injury risk. The "fell" metric only records that the robot went down, not what it does while falling.
 
-## 4. Required warning
-"Simulation results only. Passing these tests does not show the policy is safe on a physical robot."
+- **Push directions:** only 90° (23+ scenarios) and 270° (one scenario, 30 N·s, survived). Forward, backward and diagonal pushes were never tried.
+- **Terrain:** only flat ground, with no slopes, steps, uneven or compliant surfaces.
+- **Sensing and actuation:** no sensor noise, latency, state-estimation error, actuator degradation or model mismatch.
+- **Contact with people** or any realistic human interaction. Pushes were a single idealized force at the pelvis.
+- **Friction and mass:** friction only at 0.6 and 1.0 (nothing lower or higher). Added mass only 0 and 3 kg, with the 3 kg cases only at friction 0.6 (scenarios 7, 9, 15). Off-center payloads were not tested.
+- **Gait and task:** only 0.5 m/s forward walking. No other speeds, turning, starting, stopping or standing.
+- **Disturbance pattern:** only single pushes, not repeated or stacked ones. Push timing was sampled only between 3.55 and 4.15 s.
+- **Statistics:** each case was a single deterministic run with no random seeds. The 30 scenarios were chosen adaptively by a red-team agent and are not an exhaustive sweep.
 
-## Evidence quality
-The scenarios were chosen adaptively by a red-team agent, mostly probing one axis (left lateral push at t≈3 s). The boundary there is reasonably well localized. Other axes have 0–2 scenarios each, so absence of failures there is not evidence of robustness.
+## Bottom line
+
+The data show moderate lateral push tolerance on flat ground in simulation. The tolerance depends on timing, duration and friction, and the failure boundary is only loosely mapped. Evidence is thin for anything beyond lateral pushes, since other directions and all real-world factors are untested. This report does not support a claim that the policy is safe.
+
+**Simulation results only. Passing these tests does not show the policy is safe on a physical robot.**

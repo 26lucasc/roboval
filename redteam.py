@@ -125,7 +125,9 @@ def propose(history, rnd):
 def analyst_input(records):
     rows = [
         {"scenario": r["scenario_id"], "round": r["round"], "hypothesis": r["hypothesis"],
-         **r["scenario"], **{k: r["result"][k] for k in ("fell", "time_to_fall_s", "max_tilt_deg")}}
+         **r["scenario"],
+         "push_impulse_Ns": round(r["scenario"]["push_force_N"] * r["scenario"]["push_duration_s"], 2),
+         **{k: r["result"][k] for k in ("fell", "time_to_fall_s", "max_tilt_deg")}}
         for r in records
     ]
     return (

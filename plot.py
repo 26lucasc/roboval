@@ -7,7 +7,9 @@ writes results/chart.png (300 dpi) and results/summary.md, and prints the table.
 Metrics per run of 30 scenarios:
   (a) falls found out of 30
   (b) runs until first fall (1-based index of the first falling scenario)
-  (c) mildest falling impulse = min over falls of push_force_N * push_duration_s (N*s)
+  (c) mildest falling impulse = min of push_force_N * push_duration_s (N*s) over falls at
+      nominal conditions only (friction_scale == 1.0 and added_torso_mass_kg == 0), so that it
+      is comparable with the ground-truth sweep. "none" = no fall at nominal conditions.
 Random search is the mean of 3 seeds; error bars are min-max across seeds, dots are seeds.
 """
 
@@ -24,7 +26,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(ROOT, "results")
 POLICIES = ["normal", "weakened"]
 SEEDS = [1, 2, 3]
-GROUND_TRUTH_NS = {"normal": 30.0, "weakened": 15.0}  # results/sweep_ground_truth.md
+GROUND_TRUTH_NS = {"normal": 30.0, "weakened": 20.0}  # results/sweep_ground_truth.md
 
 AGENT_C, RANDOM_C = "#2a78d6", "#eb6834"  # validated categorical slots 1-2
 INK, INK2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
@@ -35,15 +37,25 @@ def load(path):
         return [json.loads(line) for line in f if line.strip()]
 
 
+def is_nominal(sc):
+    return abs(sc["friction_scale"] - 1.0) < 1e-9 and abs(sc["added_torso_mass_kg"]) < 1e-9
+
+
+def impulse(rec):
+    return rec["scenario"]["push_force_N"] * rec["scenario"]["push_duration_s"]
+
+
 def metrics(records):
     records = sorted(records, key=lambda r: r["scenario_id"])
     falls = [r for r in records if r["result"]["fell"]]
     first = next((i + 1 for i, r in enumerate(records) if r["result"]["fell"]), None)
-    impulses = [r["scenario"]["push_force_N"] * r["scenario"]["push_duration_s"] for r in falls]
-    mildest = min(impulses) if impulses else None
-    mildest_rec = falls[int(np.argmin(impulses))] if impulses else None
+    nominal_falls = [r for r in falls if is_nominal(r["scenario"])]
+    mildest_rec = min(nominal_falls, key=impulse) if nominal_falls else None
+    any_rec = min(falls, key=impulse) if falls else None
     return {"n": len(records), "falls": len(falls), "first_fall": first,
-            "mildest_impulse": mildest, "mildest_scenario": mildest_rec}
+            "nominal_runs": sum(is_nominal(r["scenario"]) for r in records),
+            "mildest_impulse": impulse(mildest_rec) if mildest_rec else None, "mildest_scenario": mildest_rec,
+            "mildest_any": impulse(any_rec) if any_rec else None, "mildest_any_scenario": any_rec}
 
 
 def describe(rec):
@@ -61,7 +73,7 @@ def main():
     panels = [
         ("falls", "(a) Falls found (out of 30)", "falls", "{:.0f}"),
         ("first_fall", "(b) Runs until first fall", "scenario #", "{:.0f}"),
-        ("mildest_impulse", "(c) Mildest falling impulse", "push impulse (N·s)", "{:.1f}"),
+        ("mildest_impulse", "(c) Mildest falling impulse, nominal\nfriction & mass", "push impulse (N·s)", "{:.1f}"),
     ]
 
     plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK2,
@@ -117,8 +129,8 @@ def main():
 
     handles, labels = axes[0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0))
-    fig.text(0.5, 0.005, "Random search: bar = mean, whiskers = min–max, dots = individual seeds. "
-             "Impulse = push force × duration; ground truth = sideways push at t = 3 s, nominal friction and mass.",
+    fig.text(0.5, 0.005, "Random search: bar = mean, whiskers = min–max, dots = seeds. (c) counts only falls at "
+             "friction 1.0 and no added mass; \"none\" = no such fall. Ground truth = sideways push at t = 3 s.",
              ha="center", fontsize=7, color=INK2)
     fig.tight_layout(rect=(0, 0.03, 1, 0.93))
     out = os.path.join(RES, "chart.png")
@@ -132,20 +144,24 @@ def main():
         mean = f.format(np.mean(valid)) if valid else "none"
         return f"{mean} ({per_seed})"
 
-    lines = ["| Policy | Method | Falls / 30 | Runs until first fall | Mildest falling impulse (N·s) | Ground truth (N·s) |",
-             "|---|---|---|---|---|---|"]
+    def opt(v, f="{:.1f}"):
+        return f.format(v) if v is not None else "none"
+
+    lines = ["| Policy | Method | Falls / 30 | Runs until first fall | Runs at nominal friction & mass "
+             "| Mildest falling impulse, nominal (N·s) | Mildest falling impulse, any conditions (N·s) | Ground truth (N·s) |",
+             "|---|---|---|---|---|---|---|---|"]
     for p in POLICIES:
         a = agent[p]
-        lines.append(f"| {p} | Claude agent | {a['falls']} | {a['first_fall'] or 'none'} | "
-                     f"{a['mildest_impulse']:.1f} | {GROUND_TRUTH_NS[p]:.0f} |" if a['mildest_impulse'] is not None else
-                     f"| {p} | Claude agent | {a['falls']} | none | none | {GROUND_TRUTH_NS[p]:.0f} |")
+        lines.append(f"| {p} | Claude agent | {a['falls']} | {opt(a['first_fall'], '{}')} | {a['nominal_runs']} | "
+                     f"{opt(a['mildest_impulse'])} | {opt(a['mildest_any'])} | {GROUND_TRUTH_NS[p]:.0f} |")
         lines.append(f"| {p} | Random, mean (seeds 1, 2, 3) | {rstat(p, 'falls', '{:.1f}')} | "
-                     f"{rstat(p, 'first_fall', '{:.1f}')} | {rstat(p, 'mildest_impulse', '{:.1f}')} | {GROUND_TRUTH_NS[p]:.0f} |")
-    lines += ["", "Mildest falling scenario found:", ""]
+                     f"{rstat(p, 'first_fall', '{:.1f}')} | {rstat(p, 'nominal_runs', '{:.0f}')} | "
+                     f"{rstat(p, 'mildest_impulse', '{:.1f}')} | {rstat(p, 'mildest_any', '{:.1f}')} | {GROUND_TRUTH_NS[p]:.0f} |")
+    lines += ["", "Mildest falling scenario found (nominal friction & mass / any conditions):", ""]
     for p in POLICIES:
-        lines.append(f"- {p}, agent: {describe(agent[p]['mildest_scenario'])}")
+        lines.append(f"- {p}, agent: {describe(agent[p]['mildest_scenario'])} / {describe(agent[p]['mildest_any_scenario'])}")
         for s, m in zip(SEEDS, rand[p]):
-            lines.append(f"- {p}, random seed {s}: {describe(m['mildest_scenario'])}")
+            lines.append(f"- {p}, random seed {s}: {describe(m['mildest_scenario'])} / {describe(m['mildest_any_scenario'])}")
     table = "\n".join(lines)
     with open(os.path.join(RES, "summary.md"), "w") as f:
         f.write("# Agent vs random search\n\n" + table + "\n")

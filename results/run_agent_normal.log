@@ -1,52 +1,52 @@
 Round 1/6
-  [claude-sonnet-5-5] in=477 out=484
-  hypothesis: The policy is most vulnerable to lateral pushes (90 deg) during single-support gait phases, especially on low friction; I expect a threshold for falling somewhere around 100-200 N for 0.1-0.2 s pushes, lower with reduced friction.
-  # 1 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=6.78
-  # 2 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.19
-  # 3 {'push_force_N': 200.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.48
-  # 4 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 0.4, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=6.57
-  # 5 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.3, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=6.93
+  [claude-sonnet-5-5] in=477 out=483
+  hypothesis: The policy is most vulnerable to lateral pushes (90 deg) applied during single-support gait phase, especially on low-friction ground with added torso mass; I expect the fall threshold to lie somewhere around 100-200 N for a 0.1 s push.
+  # 1 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=6.03
+  # 2 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=7.36
+  # 3 {'push_force_N': 160.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=8.83
+  # 4 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 4.15, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=5.12
+  # 5 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.1, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=7.38
 Round 2/6
-  [claude-sonnet-5-5] in=1248 out=519
-  hypothesis: Lateral pushes at 90 deg are well tolerated up to 200 N, but low friction combined with a longer-duration push and extra pelvis mass may reduce the stability margin, and the sensitivity depends on gait phase (3.0 s vs 3.3 s tilt differed a lot), so I will push harder in the worse phase and add low friction and mass.
-  # 6 {'push_force_N': 250.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=18.62
-  # 7 {'push_force_N': 300.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.62 tilt=112.07
-  # 8 {'push_force_N': 200.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 0.4, 'added_torso_mass_kg': 8.0} -> fell=False t=None tilt=11.08
-  # 9 {'push_force_N': 200.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.56 tilt=105.07
-  #10 {'push_force_N': 200.0, 'push_dir_deg': 270.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=7.3
+  [claude-sonnet-5-5] in=1248 out=526
+  hypothesis: Lateral pushes at 90 deg are well tolerated up to 160 N, so the weakness is likely a combined condition: a stronger, longer push at a different gait phase with low friction and added torso mass. I'll raise force to 250-300 N and use low friction and mass to find the boundary.
+  # 6 {'push_force_N': 250.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=13.1
+  # 7 {'push_force_N': 250.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.1, 'friction_scale': 0.6, 'added_torso_mass_kg': 3.0} -> fell=False t=None tilt=11.02
+  # 8 {'push_force_N': 160.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=True t=4.598 tilt=113.41
+  # 9 {'push_force_N': 200.0, 'push_dir_deg': 90.0, 'push_time_s': 3.85, 'push_duration_s': 0.1, 'friction_scale': 0.6, 'added_torso_mass_kg': 3.0} -> fell=False t=None tilt=10.67
+  #10 {'push_force_N': 300.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.912 tilt=129.15
 Round 3/6
-  [claude-sonnet-5-5] in=2024 out=550
-  hypothesis: Fall threshold is governed by lateral impulse (force x duration), roughly 20-30 N*s at push_time 3.0 (200N x 0.2s falls, 250N x 0.1s survives), and the robot is most vulnerable at certain gait phases; a longer duration at lower force with a phase offset should fall at a milder force than 200N.
-  #11 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.638 tilt=110.98
-  #12 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=15.34
-  #13 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.814 tilt=97.83
-  #14 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.268 tilt=117.89
-  #15 {'push_force_N': 175.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.584 tilt=108.38
+  [claude-sonnet-5-5] in=2024 out=1053
+  hypothesis: The policy is more sensitive to long-duration pushes than to short-impulse pushes of equal momentum. Scenario 8 (160N for 0.25s) fell, but 250N for 0.1s did not, so lower forces held for 0.25-0.3s should still cause falls. Gait phase and friction should shift the threshold.
+  #11 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=True t=6.256 tilt=100.5
+  #12 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.3, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=10.99
+  #13 {'push_force_N': 160.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.25, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.65 tilt=124.16
+  #14 {'push_force_N': 160.0, 'push_dir_deg': 90.0, 'push_time_s': 4.15, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=12.75
+  #15 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 3.0} -> fell=False t=None tilt=11.94
 Round 4/6
-  [claude-sonnet-5-5] in=2806 out=527
-  hypothesis: The fall boundary depends on impulse (force x duration) with longer pushes being more dangerous at a given force, so a 0.3s push below ~100N, and 0.2-0.3s pushes at other gait phases, should still topple the robot; lateral-left pushes are also likely worse than right pushes.
-  #16 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=12.36
-  #17 {'push_force_N': 60.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.84
-  #18 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=23.59
-  #19 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.25, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=16.01
-  #20 {'push_force_N': 100.0, 'push_dir_deg': 270.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=8.04
+  [claude-sonnet-5-5] in=2800 out=1015
+  hypothesis: Lateral pushes at t=4.0 s hit a vulnerable gait phase, and the fall depends on impulse (force x duration) more than peak force. Falls should therefore persist down to roughly 25-30 N·s at friction 0.6, and the boundary should shift with gait phase and friction.
+  #16 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.52
+  #17 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.2, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.07
+  #18 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.25, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=19.49
+  #19 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.85, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=True t=4.528 tilt=106.81
+  #20 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 4.0, 'push_duration_s': 0.3, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=18.75
 Round 5/6
-  [claude-sonnet-5-5] in=3576 out=1359
-  hypothesis: Falls at the 90° (left) push at t≈3.0 s are governed mainly by impulse, with a threshold near 25-30 N·s that is lower for long pushes. Gait phase, added torso mass and a slightly rotated push direction should lower that threshold, so an 80 N, 0.3 s push (24 N·s, no fall at t=3.0) should fall under some of these changes.
-  #21 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 8.0} -> fell=False t=None tilt=11.15
-  #22 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 2.85, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=13.65
-  #23 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.1, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.26
-  #24 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=19.02
-  #25 {'push_force_N': 80.0, 'push_dir_deg': 120.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.62
+  [claude-sonnet-5-5] in=3573 out=1176
+  hypothesis: The policy is most vulnerable to lateral pushes that land around t≈3.85 s, when the gait phase is unfavourable, on low friction (0.6). Scenario 19 fell at 120 N there, so the fall threshold should be lower at that phase, and the push direction may also matter.
+  #21 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.85, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=19.68
+  #22 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.85, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=10.65
+  #23 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.85, 'push_duration_s': 0.3, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=14.11
+  #24 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.7, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=True t=4.472 tilt=106.4
+  #25 {'push_force_N': 120.0, 'push_dir_deg': 270.0, 'push_time_s': 3.85, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=7.56
 Round 6/6
-  [claude-sonnet-5-5] in=4346 out=558
-  hypothesis: The policy is most vulnerable to long-duration lateral (left, 90 deg) pushes near t=3.0-3.15s, where the impulse (force x duration) exceeds the step-recovery limit. The fall boundary at 0.3s duration lies between 90 N and 100 N, so I will probe just around it and test whether a mild added mass or shifted timing lowers the threshold further.
-  #26 {'push_force_N': 95.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.422 tilt=137.99
-  #27 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=10.71
-  #28 {'push_force_N': 70.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.58
-  #29 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=12.05
-  #30 {'push_force_N': 70.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 4.0} -> fell=False t=None tilt=9.78
+  [claude-sonnet-5-5] in=4346 out=1289
+  hypothesis: The policy is most vulnerable to long lateral (left) pushes at low friction when the push lands around t≈3.7–3.85 s, the gait phase where 120N for 0.25s already fails. Failure should therefore occur near 100N or below at the worst phase, and lowering the force or shifting the phase should show where the boundary sits.
+  #26 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.7, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=16.18
+  #27 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.85, 'push_duration_s': 0.3, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=True t=4.812 tilt=135.85
+  #28 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.7, 'push_duration_s': 0.3, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=14.66
+  #29 {'push_force_N': 110.0, 'push_dir_deg': 90.0, 'push_time_s': 3.85, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=True t=4.864 tilt=123.48
+  #30 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.55, 'push_duration_s': 0.25, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.42
 Analyst
-  [claude-sonnet-5-5] in=8816 out=4753
+  [claude-sonnet-5-5] in=9136 out=3135
 Wrote /Users/lucaschen/Desktop/roboval/results/agent_normal.jsonl
 Wrote /Users/lucaschen/Desktop/roboval/results/report_normal.md
