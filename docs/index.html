@@ -38,20 +38,35 @@
         <a href="#videos">Videos</a>
         <a href="#limits">Limits</a>
       </div>
-      <a class="btn btn-dark nav-cta" href="https://github.com/26lucasc/roboval">Code ↗</a>
+      <a class="btn btn-invert nav-cta" href="https://github.com/26lucasc/roboval">Code ↗</a>
     </nav>
   </header>
 
   <main id="top">
     <!-- 1. Hero -->
-    <section class="hero wrap">
-      <p class="eyebrow">CS 193T · AI red-team for humanoid walking</p>
-      <h1 class="pixel-title" aria-label="Push it until it falls.">Push it<br>until it<br>falls.<span class="cursor" aria-hidden="true"></span></h1>
-      <p class="lede">RoboVal lets an LLM agent design shoves for a simulated Unitree&nbsp;G1 walking policy, hunting for the <strong>mildest push</strong> that knocks it over. We race it against random search, grade the policy, then re-check every claim the AI makes in simulation.</p>
-      <div class="actions">
-        <a class="btn btn-dark btn-accent" href="#edge">See the results ↓</a>
-        <a class="btn btn-light" href="https://github.com/26lucasc/roboval">Read the code ↗</a>
+    <section class="hero-dark">
+      <div class="wrap hero-grid">
+        <div class="hero-top">
+          <p class="eyebrow">CS 193T · AI red-team for humanoid walking</p>
+          <h1 class="pixel-title hero-title" aria-label="Push it until it falls.">Push it</h1>
+        </div>
+        <div class="hero-stage">
+          <canvas id="robot-stage" role="img" aria-label="Animation: a pixel robot walks along a row of blocks and gets shoved. A 27 newton-second push, it recovers. A 28.5 newton-second push, it falls."></canvas>
+        </div>
+        <div class="hero-bottom">
+          <div class="hero-left">
+            <p class="lede">RoboVal lets an LLM agent design shoves for a simulated Unitree&nbsp;G1 walking policy, hunting for the <strong>mildest push</strong> that knocks it over. We race it against random search, grade the policy, then re-check every claim the AI makes.</p>
+            <div class="actions">
+              <a class="btn btn-invert btn-accent" href="#edge">See the results ↓</a>
+              <a class="btn btn-ghost" href="https://github.com/26lucasc/roboval">Read the code ↗</a>
+            </div>
+          </div>
+          <p class="pixel-title hero-right" aria-hidden="true">until it<br>falls.<span class="cursor"></span></p>
+        </div>
       </div>
+    </section>
+
+    <section class="hero wrap">
       <p class="key-result" id="key-result"></p>
       <div class="tiles" id="hero-tiles"></div>
       <p class="fine">Run 3 (push-only search), 30 simulated episodes per method. Mildness = push impulse (force × duration, N·s); lower is milder. Answer key = our own force sweep.</p>

@@ -168,6 +168,244 @@
       </figure>`).join("");
   }
 
+  // ---------- Hero robot animation
+  // A pixel robot walks along a row of blocks and gets shoved. It alternates between the two
+  // real edge cases from run 3 (normal policy, leftward push at t = 3 s): the strongest push it
+  // survived and the mildest push that knocked it over.
+  function initRobot() {
+    const canvas = $("robot-stage");
+    if (!canvas || !canvas.getContext) return;
+    const ctx = canvas.getContext("2d");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const edge = D.scatter.normal.agent.filter((s) => Math.round(s.dir) === 90 && Math.abs(s.time - 3) < 1e-6);
+    const fellImp = Math.min(...edge.filter((s) => s.fell).map((s) => s.impulse));
+    const okImp = Math.max(...edge.filter((s) => !s.fell && s.impulse < fellImp).map((s) => s.impulse));
+    const CASES = [
+      { imp: isFinite(okImp) ? okImp : 27, falls: false },
+      { imp: isFinite(fellImp) ? fellImp : 28.5, falls: true },
+    ];
+
+    const C = { ink: "#f0efe9", dim: "#2f2f2c", dim2: "#8a8982", orange: "#eb6834", red: "#ef6461", green: "#3fc63f", blue: "#3987e5" };
+    const BODY = [
+      ".....#.....",
+      "...#####...",
+      "...#e#e#...",
+      "...#####...",
+      "....###....",
+      "..#######..",
+      ".#.#####.#.",
+      ".#.#####.#.",
+      "...#####...",
+      "...##.##...",
+    ];
+    const LEGS = [
+      ["...#...#...", "...#...#...", "...#...#...", "..##...##.."],
+      ["....#.#....", "...#...#...", "..#.....#..", ".##.....##."],
+    ];
+    const ROWS = BODY.length + 4, COLS = 11;
+
+    let W = 0, H = 0, P = 6, blocks = [], groundY = 0, feetY = 0;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      P = W < 520 ? 5 : 6;
+      const B = 14, S = W < 520 ? 34 : 44;
+      groundY = H - 30;
+      feetY = groundY - B / 2 - 3;
+      const n = Math.floor((W - 16) / S);
+      const off = (W - (n - 1) * S) / 2;
+      blocks = Array.from({ length: n }, (_, i) => ({ x: off + i * S, glow: 0, red: 0, B }));
+      if (reduce) drawStatic();
+    }
+
+    // ---- state machine
+    let caseIdx = 0, phase = "walk", t = 0, x = -60, frame = 0, stepT = 0, angle = 0, vel = 0, bounced = false;
+    let pusherX = null, label = null, alpha = 1;
+    const pushX = () => Math.round(W * (W < 520 ? 0.38 : 0.46));
+    const WALK_SPEED = () => Math.max(110, W / 7.5);
+
+    function nearestBlock(px) {
+      let best = null, d = Infinity;
+      for (const b of blocks) { const dd = Math.abs(b.x - px); if (dd < d) { d = dd; best = b; } }
+      return best;
+    }
+    function step(dt) {
+      t += dt;
+      for (const b of blocks) { b.glow = Math.max(0, b.glow - dt * 0.7); }
+      const cs = CASES[caseIdx];
+      const walking = phase === "walk" || phase === "exit";
+      if (walking) {
+        x += WALK_SPEED() * dt;
+        stepT += dt;
+        if (stepT > 0.2) { stepT = 0; frame ^= 1; const b = nearestBlock(x); if (b && Math.abs(b.x - x) < 30) b.glow = 1; }
+      }
+      if (phase === "walk" && x >= pushX()) { x = pushX(); phase = "push"; t = 0; frame = 0; }
+      else if (phase === "push") {
+        // pusher flies in from the left, hits at t = 0.35 s, then retracts
+        const contact = x - (COLS / 2) * P - 6;
+        if (t < 0.35) pusherX = contact - 150 * (1 - t / 0.35);
+        else if (t < 0.75) pusherX = contact - 150 * ((t - 0.35) / 0.4);
+        else pusherX = null;
+        label = { text: `PUSH ${cs.imp.toFixed(1)} N·s`, color: C.blue };
+        if (t >= 0.35) { phase = "react"; t = 0; vel = cs.falls ? 1.25 : 1.1; angle = 0; bounced = false; }
+      } else if (phase === "react") {
+        if (pusherX !== null) { pusherX -= 380 * dt; if (pusherX < -40) pusherX = null; }
+        if (cs.falls) {
+          vel += 10 * Math.sin(Math.max(angle, 0.02)) * dt;
+          angle += vel * dt;
+          if (angle >= Math.PI / 2) {
+            angle = Math.PI / 2;
+            if (!bounced) { vel = -vel * 0.18; bounced = true; } else vel = 0;
+          }
+          if (angle >= Math.PI / 2 - 0.02 && bounced && t > 0.4) {
+            const head = nearestBlock(x + (ROWS - 2) * P);
+            if (head) head.red = 1;
+            phase = "down"; t = 0;
+          }
+        } else {
+          angle = 0.36 * Math.exp(-2.4 * t) * Math.sin(6.5 * t);
+          if (t > 1.6) { angle = 0; phase = "recovered"; t = 0; }
+        }
+      } else if (phase === "recovered") {
+        label = { text: "✓ RECOVERED", color: C.green };
+        if (t > 0.9) { phase = "exit"; t = 0; }
+      } else if (phase === "down") {
+        label = { text: "✕ FELL", color: C.red };
+        if (t > 1.8) alpha = Math.max(0, 1 - (t - 1.8) / 0.5);
+        if (t > 2.3) reset();
+      } else if (phase === "exit") {
+        if (t > 0.6) label = null;
+        if (x > W + 70) reset();
+      }
+    }
+    function reset() {
+      caseIdx = (caseIdx + 1) % CASES.length;
+      phase = "walk"; t = 0; x = -60; angle = 0; vel = 0; alpha = 1; label = null; pusherX = null;
+      for (const b of blocks) b.red = 0;
+    }
+
+    // ---- drawing
+    function drawBlocks() {
+      for (const b of blocks) {
+        let col = C.dim;
+        if (b.red) col = C.red;
+        ctx.fillStyle = col;
+        ctx.fillRect(b.x - b.B / 2, groundY - b.B / 2, b.B, b.B);
+        if (!b.red && b.glow > 0) {
+          ctx.globalAlpha = b.glow;
+          ctx.fillStyle = C.orange;
+          ctx.fillRect(b.x - b.B / 2, groundY - b.B / 2, b.B, b.B);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+    // Sprites are pre-rendered per leg frame so a rotated robot has no seams between pixels.
+    let spriteCache = { P: 0, frames: [] };
+    function sprite(legFrame) {
+      if (spriteCache.P !== P) {
+        spriteCache = { P, frames: [0, 1].map((lf) => {
+          const c = document.createElement("canvas");
+          c.width = COLS * P; c.height = ROWS * P + P;
+          const g = c.getContext("2d");
+          const rows = BODY.concat(LEGS[lf]);
+          const bob = lf ? 0 : P;  // frame 1 (stride) sits half a pixel-row higher
+          for (let r = 0; r < rows.length; r++) {
+            for (let col = 0; col < COLS; col++) {
+              const ch = rows[r][col];
+              if (ch === ".") continue;
+              g.fillStyle = ch === "e" ? C.blue : C.ink;
+              const y = r * P + (r < BODY.length ? bob : P);
+              g.fillRect(col * P, y, P, P);
+            }
+          }
+          return c;
+        }) };
+      }
+      return spriteCache.frames[legFrame];
+    }
+    function drawRobot(px, ang, legFrame, a) {
+      const img = sprite(legFrame);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.imageSmoothingEnabled = false;
+      // Lift the pivot as it tips so a fallen robot rests on top of the blocks, not inside them.
+      const lift = Math.max(0, Math.sin(ang)) * (img.width / 2 - 2 * P);
+      ctx.translate(Math.round(px), Math.round(feetY - lift));
+      ctx.rotate(ang);
+      ctx.drawImage(img, -img.width / 2, -img.height);
+      ctx.restore();
+    }
+    function drawPusher(px) {
+      const y = feetY - 9 * P;
+      ctx.fillStyle = C.blue;
+      ctx.fillRect(px - 3 * P, y, 3 * P, 2 * P);
+      ctx.globalAlpha = 0.5;
+      for (let i = 1; i <= 3; i++) ctx.fillRect(px - 3 * P - i * 14, y + (i % 2 ? 2 : P), 8, 3);
+      ctx.globalAlpha = 1;
+    }
+    function drawLabel(px) {
+      if (!label) return;
+      ctx.font = '700 13px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = label.color;
+      ctx.textAlign = "center";
+      const lx = Math.min(Math.max(px, 70), W - 70);
+      ctx.fillText(label.text, lx, feetY - ROWS * P - 18);
+    }
+    function drawCaption() {
+      ctx.font = '500 11px "IBM Plex Mono", ui-monospace, monospace';
+      ctx.fillStyle = C.dim2;
+      ctx.textAlign = "left";
+      ctx.fillText(`normal policy · real edge from run 3: ${CASES[0].imp.toFixed(1)} N·s holds, ${CASES[1].imp.toFixed(1)} N·s falls`, 16, H - 4);
+    }
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      drawBlocks();
+      if (pusherX !== null) drawPusher(pusherX);
+      drawRobot(x, angle, phase === "walk" || phase === "exit" ? frame : 0, alpha);
+      drawLabel(x);
+      drawCaption();
+    }
+    function drawStatic() {
+      x = pushX(); angle = 0; frame = 0; alpha = 1; pusherX = null;
+      label = { text: `${CASES[0].imp.toFixed(1)} N·s ✓ holds · ${CASES[1].imp.toFixed(1)} N·s ✕ falls`, color: C.ink };
+      draw();
+    }
+
+    // ---- loop (paused when off screen)
+    let last = 0, running = false, raf = 0;
+    function loop() {
+      const now = performance.now();
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      step(dt);
+      draw();
+      raf = requestAnimationFrame(loop);
+    }
+    function start() { if (!running && !reduce) { running = true; last = performance.now(); raf = requestAnimationFrame(loop); } }
+    function stop() { running = false; cancelAnimationFrame(raf); }
+
+    resize();
+    if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize", resize);
+    if (reduce) { drawStatic(); return; }
+    // Debug / screenshots: ?robot-t=4.2 renders the deterministic frame at t = 4.2 s.
+    const tParam = new URLSearchParams(location.search).get("robot-t");
+    if (tParam !== null) {
+      const target = parseFloat(tParam) || 0;
+      for (let k = 0; k < target * 60; k++) step(1 / 60);
+      const redraw = () => draw();
+      redraw(); document.fonts?.ready.then(redraw);
+      return;
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? start() : stop()))).observe(canvas);
+    } else start();
+    document.fonts?.ready.then(() => { if (reduce) drawStatic(); });
+  }
+
   // ---------- toggles
   function wireToggles() {
     document.querySelectorAll(".toggle button").forEach((btn) => {
@@ -185,6 +423,7 @@
     if (!D) { document.body.insertAdjacentHTML("afterbegin", "<p style='padding:16px'>data.js is missing. Run build_site.py.</p>"); return; }
     renderHero(); renderReports(); renderTimeline("normal"); renderResults(); renderVideos(); wireToggles();
     renderScatter("normal");
+    initRobot();
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
 })();
