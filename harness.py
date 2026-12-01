@@ -68,6 +68,17 @@ SCENARIO_RANGES = {
     "added_torso_mass_kg": (0.0, 5.0),  # falls without a push anywhere in this box (checked 11x5 grid)
 }
 
+# Search spaces: which keys are searched (with ranges) and which are held fixed.
+#   full  (run 2): push + friction + mass vary.
+#   push  (run 3): only push parameters vary; friction and mass fixed at nominal.
+SEARCH_SPACES = {
+    "full": (SCENARIO_RANGES, {}),
+    "push": (
+        {k: SCENARIO_RANGES[k] for k in ("push_force_N", "push_dir_deg", "push_time_s", "push_duration_s")},
+        {"friction_scale": 1.0, "added_torso_mass_kg": 0.0},
+    ),
+}
+
 with open(os.path.join(DEPLOY_DIR, "configs", "g1.yaml")) as f:
     CFG = yaml.safe_load(f)
 for _k in ("policy_path", "xml_path"):

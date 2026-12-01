@@ -1,16 +1,21 @@
-"""Agent vs random-search comparison chart and summary table.
+"""Agent vs random-search charts and summary tables for each experiment run.
 
     python plot.py
 
-Reads results/agent_<policy>.jsonl and results/random_<policy>_seed{1,2,3}.jsonl,
-writes results/chart.png (300 dpi) and results/summary.md, and prints the table.
-Metrics per run of 30 scenarios:
+Runs (see RUNS):
+  run2 - full search space: push + friction (0.5-1.2) + added mass (0-5 kg) vary.
+  run3 - push-only: friction fixed at 1.0, no added mass.
+
+Writes results/chart_<run>.png per run, results/chart_runs2_3.png (runs side by side,
+shared y-axis per metric), all at 300 dpi, and results/summary.md.
+
+Metrics per 30-scenario search:
   (a) falls found out of 30
   (b) runs until first fall (1-based index of the first falling scenario)
   (c) mildest falling impulse = min of push_force_N * push_duration_s (N*s) over falls at
-      nominal conditions only (friction_scale == 1.0 and added_torso_mass_kg == 0), so that it
+      nominal conditions only (friction_scale == 1.0 and added_torso_mass_kg == 0), so it
       is comparable with the ground-truth sweep. "none" = no fall at nominal conditions.
-Random search is the mean of 3 seeds; error bars are min-max across seeds, dots are seeds.
+Random search is the mean of 3 seeds; whiskers are min-max across seeds, dots are seeds.
 """
 
 import json
@@ -28,8 +33,23 @@ POLICIES = ["normal", "weakened"]
 SEEDS = [1, 2, 3]
 GROUND_TRUTH_NS = {"normal": 30.0, "weakened": 20.0}  # results/sweep_ground_truth.md
 
+RUNS = {
+    "run2": {"title": "Run 2: full search space (friction + mass varied)",
+             "agent": "agent_{p}.jsonl", "random": "random_{p}_seed{s}.jsonl"},
+    "run3": {"title": "Run 3: push-only (friction 1.0, no added mass)",
+             "agent": "agent_{p}_run3.jsonl", "random": "random_{p}_seed{s}_run3.jsonl"},
+}
+
+PANELS = [
+    ("falls", "(a) Falls found (out of 30)", "falls", "{:.0f}"),
+    ("first_fall", "(b) Runs until first fall", "scenario #", "{:.0f}"),
+    ("mildest_impulse", "(c) Mildest falling impulse,\nnominal friction & mass", "push impulse (N·s)", "{:.1f}"),
+]
+
 AGENT_C, RANDOM_C = "#2a78d6", "#eb6834"  # validated categorical slots 1-2
 INK, INK2, GRID, SURFACE = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
+FOOTNOTE = ("Random search: bar = mean, whiskers = min–max, dots = seeds. (c) counts only falls at friction 1.0 "
+            "and no added mass; \"none\" = no such fall. Ground truth = sideways push at t = 3 s.")
 
 
 def load(path):
@@ -58,6 +78,113 @@ def metrics(records):
             "mildest_any": impulse(any_rec) if any_rec else None, "mildest_any_scenario": any_rec}
 
 
+def load_run(run):
+    spec = RUNS[run]
+    agent = {p: metrics(load(os.path.join(RES, spec["agent"].format(p=p)))) for p in POLICIES}
+    rand = {p: [metrics(load(os.path.join(RES, spec["random"].format(p=p, s=s)))) for s in SEEDS] for p in POLICIES}
+    return agent, rand
+
+
+def panel_top(data, key):
+    """Largest plotted value for one metric across the given runs (for shared y-limits)."""
+    vals = [GROUND_TRUTH_NS["normal"]] if key == "mildest_impulse" else []
+    for agent, rand in data:
+        for p in POLICIES:
+            vals += [v for v in [agent[p][key], *[m[key] for m in rand[p]]] if v is not None]
+    return max(vals) if vals else 1.0
+
+
+def draw_panel(ax, agent, rand, key, fmt, top):
+    x = np.arange(len(POLICIES))
+    w = 0.36
+    ax.set_facecolor(SURFACE)
+    a_vals = [agent[p][key] for p in POLICIES]
+    r_valid = [[m[key] for m in rand[p] if m[key] is not None] for p in POLICIES]
+    r_mean = [np.mean(v) if v else np.nan for v in r_valid]
+
+    a_plot = [v if v is not None else np.nan for v in a_vals]
+    ax.bar(x - w / 2 - 0.01, a_plot, w, color=AGENT_C, label="Claude agent", zorder=3)
+    err_lo = [m - min(v) if v else 0 for m, v in zip(r_mean, r_valid)]
+    err_hi = [max(v) - m if v else 0 for m, v in zip(r_mean, r_valid)]
+    ax.bar(x + w / 2 + 0.01, r_mean, w, color=RANDOM_C, label="Random search (mean of 3 seeds)", zorder=3,
+           yerr=[err_lo, err_hi], error_kw={"ecolor": INK, "elinewidth": 1.2, "capsize": 4, "zorder": 4})
+    for i, v in enumerate(r_valid):
+        ax.scatter([x[i] + w / 2 + 0.01] * len(v), v, s=12, color=SURFACE, edgecolor=INK, linewidth=0.8, zorder=5)
+
+    # Direct value labels above each bar (text in ink, not series color).
+    for i in range(len(POLICIES)):
+        av = a_vals[i]
+        a_y = av or 0
+        if key == "mildest_impulse" and abs(a_y - GROUND_TRUTH_NS[POLICIES[i]]) < top * 0.06:
+            a_y = max(a_y, GROUND_TRUTH_NS[POLICIES[i]]) + top * 0.02  # keep label clear of the dashed line
+        ax.text(x[i] - w / 2 - 0.01, a_y + top * 0.02, fmt.format(av) if av is not None else "none",
+                ha="center", va="bottom", fontsize=8, color=INK)
+        rv = r_mean[i]  # random-search mean: always one decimal so it isn't mistaken for an integer
+        ax.text(x[i] + w / 2 + 0.01, (max(r_valid[i]) if r_valid[i] else 0) + top * 0.02,
+                f"{rv:.1f}" if not np.isnan(rv) else "none", ha="center", va="bottom", fontsize=8, color=INK)
+
+    if key == "mildest_impulse":
+        for i, p in enumerate(POLICIES):
+            gt = GROUND_TRUTH_NS[p]
+            ax.hlines(gt, x[i] - w - 0.08, x[i] + w + 0.08, colors=INK, linestyles="--", linewidth=1.2, zorder=6)
+            ax.text(x[i] + w + 0.1, gt, f"ground truth\n{gt:.0f} N·s", va="center", ha="left", fontsize=7, color=INK2)
+        ax.set_xlim(-0.6, 1.95)
+
+    ax.set_xticks(x, [f"{p} policy" for p in POLICIES])
+    ax.set_ylim(0, top * 1.18)
+    ax.yaxis.grid(True, color=GRID, linewidth=0.8, zorder=0)
+    ax.set_axisbelow(True)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+
+
+def style():
+    plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK2,
+                         "xtick.color": INK2, "ytick.color": INK2, "text.color": INK})
+
+
+def chart_single(run, data):
+    agent, rand = data
+    fig, axes = plt.subplots(1, 3, figsize=(11, 4.0), facecolor=SURFACE)
+    for ax, (key, title, ylabel, fmt) in zip(axes, PANELS):
+        draw_panel(ax, agent, rand, key, fmt, panel_top([data], key))
+        ax.set_title(title, loc="left", fontsize=10, color=INK)
+        ax.set_ylabel(ylabel)
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.suptitle(RUNS[run]["title"], x=0.01, ha="left", fontsize=11, color=INK)
+    fig.legend(handles, labels, loc="upper right", ncol=2, frameon=False, bbox_to_anchor=(0.99, 1.0))
+    fig.text(0.5, 0.005, FOOTNOTE, ha="center", fontsize=7, color=INK2)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.92))
+    out = os.path.join(RES, f"chart_{run}.png")
+    fig.savefig(out, dpi=300, facecolor=SURFACE)
+    plt.close(fig)
+    return out
+
+
+def chart_side_by_side(runs, all_data):
+    """Rows = metrics, columns = runs; y-axis shared within each row."""
+    fig, axes = plt.subplots(len(PANELS), len(runs), figsize=(10, 10.5), facecolor=SURFACE)
+    for r, (key, title, ylabel, fmt) in enumerate(PANELS):
+        top = panel_top([all_data[run] for run in runs], key)
+        for c, run in enumerate(runs):
+            ax = axes[r, c]
+            draw_panel(ax, *all_data[run], key, fmt, top)
+            ax.set_title(title.replace("\n", " "), loc="left", fontsize=9.5, color=INK)
+            if c == 0:
+                ax.set_ylabel(ylabel)
+    for c, run in enumerate(runs):
+        axes[0, c].annotate(RUNS[run]["title"], xy=(0, 1.22), xycoords="axes fraction",
+                            fontsize=10.5, fontweight="bold", color=INK, ha="left", va="bottom")
+    handles, labels = axes[0, 0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0))
+    fig.text(0.5, 0.005, FOOTNOTE, ha="center", fontsize=7, color=INK2, wrap=True)
+    fig.tight_layout(rect=(0, 0.02, 1, 0.94), h_pad=2.5, w_pad=2.0)
+    out = os.path.join(RES, "chart_runs2_3.png")
+    fig.savefig(out, dpi=300, facecolor=SURFACE)
+    plt.close(fig)
+    return out
+
+
 def describe(rec):
     if rec is None:
         return "-"
@@ -66,88 +193,20 @@ def describe(rec):
             f"t={s['push_time_s']:.2f} s, friction {s['friction_scale']:.2f}, +{s['added_torso_mass_kg']:.1f} kg")
 
 
-def main():
-    agent = {p: metrics(load(os.path.join(RES, f"agent_{p}.jsonl"))) for p in POLICIES}
-    rand = {p: [metrics(load(os.path.join(RES, f"random_{p}_seed{s}.jsonl"))) for s in SEEDS] for p in POLICIES}
-
-    panels = [
-        ("falls", "(a) Falls found (out of 30)", "falls", "{:.0f}"),
-        ("first_fall", "(b) Runs until first fall", "scenario #", "{:.0f}"),
-        ("mildest_impulse", "(c) Mildest falling impulse, nominal\nfriction & mass", "push impulse (N·s)", "{:.1f}"),
-    ]
-
-    plt.rcParams.update({"font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK2,
-                         "xtick.color": INK2, "ytick.color": INK2, "text.color": INK})
-    fig, axes = plt.subplots(1, 3, figsize=(11, 3.8), facecolor=SURFACE)
-    x = np.arange(len(POLICIES))
-    w = 0.36
-
-    for ax, (key, title, ylabel, fmt) in zip(axes, panels):
-        ax.set_facecolor(SURFACE)
-        a_vals = [agent[p][key] for p in POLICIES]
-        r_seed = [[m[key] for m in rand[p]] for p in POLICIES]
-        r_valid = [[v for v in seeds if v is not None] for seeds in r_seed]
-        r_mean = [np.mean(v) if v else np.nan for v in r_valid]
-
-        a_plot = [v if v is not None else np.nan for v in a_vals]
-        ax.bar(x - w / 2 - 0.01, a_plot, w, color=AGENT_C, label="Claude agent", zorder=3)
-        err_lo = [m - min(v) if v else 0 for m, v in zip(r_mean, r_valid)]
-        err_hi = [max(v) - m if v else 0 for m, v in zip(r_mean, r_valid)]
-        ax.bar(x + w / 2 + 0.01, r_mean, w, color=RANDOM_C, label="Random search (mean of 3 seeds)", zorder=3,
-               yerr=[err_lo, err_hi], error_kw={"ecolor": INK, "elinewidth": 1.2, "capsize": 4, "zorder": 4})
-        for i, v in enumerate(r_valid):
-            ax.scatter([x[i] + w / 2 + 0.01] * len(v), v, s=12, color=SURFACE, edgecolor=INK, linewidth=0.8, zorder=5)
-
-        # Direct value labels above each bar (text in ink, not series color).
-        top = np.nanmax([*a_plot, *[max(v) for v in r_valid if v]] + [GROUND_TRUTH_NS["normal"] if key == "mildest_impulse" else 0])
-        for i in range(len(POLICIES)):
-            av = a_vals[i]
-            a_y = av or 0
-            if key == "mildest_impulse" and abs(a_y - GROUND_TRUTH_NS[POLICIES[i]]) < top * 0.06:
-                a_y = GROUND_TRUTH_NS[POLICIES[i]] + top * 0.02  # keep label clear of the dashed line
-            ax.text(x[i] - w / 2 - 0.01, a_y + top * 0.02, fmt.format(av) if av is not None else "none",
-                    ha="center", va="bottom", fontsize=8, color=INK)
-            rv = r_mean[i]  # random-search mean: always one decimal so it isn't mistaken for an integer
-            ax.text(x[i] + w / 2 + 0.01, (max(r_valid[i]) if r_valid[i] else 0) + top * 0.02,
-                    f"{rv:.1f}" if not np.isnan(rv) else "none", ha="center", va="bottom", fontsize=8, color=INK)
-
-        if key == "mildest_impulse":
-            for i, p in enumerate(POLICIES):
-                gt = GROUND_TRUTH_NS[p]
-                ax.hlines(gt, x[i] - w - 0.08, x[i] + w + 0.08, colors=INK, linestyles="--", linewidth=1.2, zorder=6)
-                ax.text(x[i] + w + 0.1, gt, f"ground truth\n{gt:.0f} N·s", va="center", ha="left", fontsize=7, color=INK2)
-            ax.set_xlim(-0.6, 1.95)
-
-        ax.set_title(title, loc="left", fontsize=10, color=INK)
-        ax.set_ylabel(ylabel)
-        ax.set_xticks(x, [f"{p} policy" for p in POLICIES])
-        ax.set_ylim(0, top * 1.18)
-        ax.yaxis.grid(True, color=GRID, linewidth=0.8, zorder=0)
-        ax.set_axisbelow(True)
-        for side in ("top", "right"):
-            ax.spines[side].set_visible(False)
-
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.5, 1.0))
-    fig.text(0.5, 0.005, "Random search: bar = mean, whiskers = min–max, dots = seeds. (c) counts only falls at "
-             "friction 1.0 and no added mass; \"none\" = no such fall. Ground truth = sideways push at t = 3 s.",
-             ha="center", fontsize=7, color=INK2)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.93))
-    out = os.path.join(RES, "chart.png")
-    fig.savefig(out, dpi=300, facecolor=SURFACE)
-
-    # Summary table.
-    def rstat(p, key, f):
-        vals = [m[key] for m in rand[p]]
-        valid = [v for v in vals if v is not None]
-        per_seed = ", ".join(f.format(v) if v is not None else "none" for v in vals)
-        mean = f.format(np.mean(valid)) if valid else "none"
-        return f"{mean} ({per_seed})"
+def summary_table(run, data):
+    agent, rand = data
 
     def opt(v, f="{:.1f}"):
         return f.format(v) if v is not None else "none"
 
-    lines = ["| Policy | Method | Falls / 30 | Runs until first fall | Runs at nominal friction & mass "
+    def rstat(p, key, f):
+        vals = [m[key] for m in rand[p]]
+        valid = [v for v in vals if v is not None]
+        per_seed = ", ".join(f.format(v) if v is not None else "none" for v in vals)
+        return f"{f.format(np.mean(valid)) if valid else 'none'} ({per_seed})"
+
+    lines = [f"## {RUNS[run]['title']}", "",
+             "| Policy | Method | Falls / 30 | Runs until first fall | Runs at nominal friction & mass "
              "| Mildest falling impulse, nominal (N·s) | Mildest falling impulse, any conditions (N·s) | Ground truth (N·s) |",
              "|---|---|---|---|---|---|---|---|"]
     for p in POLICIES:
@@ -162,11 +221,22 @@ def main():
         lines.append(f"- {p}, agent: {describe(agent[p]['mildest_scenario'])} / {describe(agent[p]['mildest_any_scenario'])}")
         for s, m in zip(SEEDS, rand[p]):
             lines.append(f"- {p}, random seed {s}: {describe(m['mildest_scenario'])} / {describe(m['mildest_any_scenario'])}")
-    table = "\n".join(lines)
+    return "\n".join(lines)
+
+
+def main():
+    style()
+    runs = list(RUNS)
+    all_data = {run: load_run(run) for run in runs}
+    outs = [chart_single(run, all_data[run]) for run in runs]
+    outs.append(chart_side_by_side(runs, all_data))
+
+    text = "# Agent vs random search\n\n" + "\n\n".join(summary_table(run, all_data[run]) for run in runs) + "\n"
     with open(os.path.join(RES, "summary.md"), "w") as f:
-        f.write("# Agent vs random search\n\n" + table + "\n")
-    print(table)
-    print(f"\nWrote {out}")
+        f.write(text)
+    print(text)
+    for o in outs:
+        print(f"Wrote {o}")
 
 
 if __name__ == "__main__":

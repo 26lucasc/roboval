@@ -1,8 +1,9 @@
 """Random-search baseline: uniformly random scenarios in the red-team agent's ranges.
 
-    python random_search.py --policy normal|weakened --seed N [--n 30]
+    python random_search.py --policy normal|weakened --seed N [--space full|push] [--n 30] [--tag NAME]
 
-Writes one line per scenario to results/random_<policy>_seed<N>.jsonl.
+Writes one line per scenario to results/random_<policy>_seed<N>[_<tag>].jsonl.
+--space push samples only push parameters (friction 1.0, no added mass).
 """
 
 import argparse
@@ -13,8 +14,9 @@ import random
 import harness
 
 
-def sample_scenario(rng):
-    return {k: rng.uniform(lo, hi) for k, (lo, hi) in harness.SCENARIO_RANGES.items()}
+def sample_scenario(rng, space="full"):
+    rngs, fixed = harness.SEARCH_SPACES[space]
+    return {**{k: rng.uniform(lo, hi) for k, (lo, hi) in rngs.items()}, **fixed}
 
 
 def main():
@@ -22,18 +24,21 @@ def main():
     ap.add_argument("--policy", choices=["normal", "weakened"], required=True)
     ap.add_argument("--seed", type=int, required=True)
     ap.add_argument("--n", type=int, default=30)
+    ap.add_argument("--space", choices=list(harness.SEARCH_SPACES), default="full")
+    ap.add_argument("--tag", default="", help="suffix for the output filename")
     args = ap.parse_args()
 
     rng = random.Random(args.seed)
     out_dir = os.path.join(harness.ROOT, "results")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, f"random_{args.policy}_seed{args.seed}.jsonl")
+    suffix = f"_{args.tag}" if args.tag else ""
+    path = os.path.join(out_dir, f"random_{args.policy}_seed{args.seed}{suffix}.jsonl")
     weakened = args.policy == "weakened"
 
     falls = 0
     with open(path, "w") as f:
         for i in range(1, args.n + 1):
-            scenario = sample_scenario(rng)
+            scenario = sample_scenario(rng, args.space)
             result = harness.run(scenario, weakened=weakened)
             falls += result["fell"]
             f.write(json.dumps({"scenario_id": i, "seed": args.seed, "policy": args.policy,

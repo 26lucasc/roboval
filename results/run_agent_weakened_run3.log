@@ -1,0 +1,52 @@
+Round 1/6
+  [claude-sonnet-5-5] in=523 out=335
+  hypothesis: The policy is most vulnerable to lateral pushes (around 90 degrees) during single-support phase, so a moderate-force, short-duration sideways push should topple it at a lower impulse than forward or backward pushes.
+  # 1 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=15.04
+  # 2 {'push_force_N': 250.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.774 tilt=127.93
+  # 3 {'push_force_N': 350.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.584 tilt=98.87
+  # 4 {'push_force_N': 250.0, 'push_dir_deg': 90.0, 'push_time_s': 3.25, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.14 tilt=127.92
+  # 5 {'push_force_N': 250.0, 'push_dir_deg': 270.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=17.4
+Round 2/6
+  [claude-sonnet-5-5] in=1303 out=531
+  hypothesis: The policy is weakest to lateral pushes toward the robot's left (90 deg), and the fall threshold is between 150 and 250 N at 0.1 s (impulse 15-25 N·s); a longer duration at lower force may fall at lower impulse, so I bracket the boundary in force at this phase.
+  # 6 {'push_force_N': 190.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.282 tilt=107.35
+  # 7 {'push_force_N': 210.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.01 tilt=157.95
+  # 8 {'push_force_N': 230.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.83 tilt=138.15
+  # 9 {'push_force_N': 200.0, 'push_dir_deg': 90.0, 'push_time_s': 3.25, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.68 tilt=93.22
+  #10 {'push_force_N': 130.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.072 tilt=120.44
+Round 3/6
+  [claude-sonnet-5-5] in=2088 out=403
+  hypothesis: The policy is weakest to lateral (left, 90 deg) pushes, and falls occur at impulses well below 19 N·s (190N x 0.1s); a longer, lower-force push (e.g. 130N x 0.15s = 19.5 N·s fell) suggests the threshold is near 15-19 N·s, and may be lower at other gait phases.
+  #11 {'push_force_N': 160.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=14.76
+  #12 {'push_force_N': 170.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=6.488 tilt=126.36
+  #13 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=5.428 tilt=126.48
+  #14 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.25, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.79
+  #15 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.25, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=12.92
+Round 4/6
+  [claude-sonnet-5-5] in=2864 out=1040
+  hypothesis: The policy is most fragile to lateral (90°) pushes landing in a particular gait phase near t≈3.0 s, and falls there at impulses of about 15 N·s or less when the push is long and low-force. Lowering the impulse at t=3.0 and shifting push_time should locate the minimal fall impulse and its phase dependence.
+  #16 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=10.33
+  #17 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 2.75, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.24
+  #18 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.5, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.76
+  #19 {'push_force_N': 70.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=15.06
+  #20 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=10.07
+Round 5/6
+  [claude-sonnet-5-5] in=3634 out=1082
+  hypothesis: The policy is most vulnerable to lateral pushes near t≈3.0 s, a specific gait phase. At that phase, a moderate-force push of 0.15 s or longer tips it over at impulses (~15 N·s or less) below what other phases tolerate, and the fall boundary is not monotonic in force.
+  #21 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.33
+  #22 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 2.9, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=10.59
+  #23 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.1, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.676 tilt=104.78
+  #24 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=5.86 tilt=138.18
+  #25 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.12, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=14.38
+Round 6/6
+  [claude-sonnet-5-5] in=4410 out=899
+  hypothesis: The policy is most vulnerable to leftward pushes landing in a narrow gait-phase window around t≈3.05-3.15 s. The lowest failing impulse so far (15 N·s at t=3.0 and 3.1) probably drops further inside that window.
+  #26 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 3.1, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=16.25
+  #27 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.1, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.25
+  #28 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=6.244 tilt=126.25
+  #29 {'push_force_N': 70.0, 'push_dir_deg': 90.0, 'push_time_s': 3.1, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=15.87
+  #30 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.1, 'push_duration_s': 0.12, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.36
+Analyst
+  [claude-sonnet-5-5] in=9269 out=3225
+Wrote /Users/lucaschen/Desktop/roboval/results/agent_weakened_run3.jsonl
+Wrote /Users/lucaschen/Desktop/roboval/results/report_weakened_run3.md

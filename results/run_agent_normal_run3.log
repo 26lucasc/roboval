@@ -1,0 +1,52 @@
+Round 1/6
+  [claude-sonnet-5-5] in=523 out=342
+  hypothesis: The walking policy is most vulnerable to lateral (sideways) pushes during single-support phase, so a moderate lateral force with short duration may topple it at a low impulse; I will sweep force at a fixed lateral direction while varying timing.
+  # 1 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=6.78
+  # 2 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.19
+  # 3 {'push_force_N': 200.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.48
+  # 4 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.2, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=8.48
+  # 5 {'push_force_N': 250.0, 'push_dir_deg': 270.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=8.61
+Round 2/6
+  [claude-sonnet-5-5] in=1294 out=397
+  hypothesis: Lateral pushes at 90° are well tolerated at low impulse, but a larger force over a longer duration (higher impulse) combined with a different gait phase may break recovery; I expect the failure boundary near 300-400 N at 0.1-0.2 s, and the diagonal/forward-backward directions may be weaker than pure lateral.
+  # 6 {'push_force_N': 300.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.62 tilt=112.07
+  # 7 {'push_force_N': 400.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.552 tilt=106.12
+  # 8 {'push_force_N': 200.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.56 tilt=105.07
+  # 9 {'push_force_N': 300.0, 'push_dir_deg': 90.0, 'push_time_s': 3.4, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.51
+  #10 {'push_force_N': 300.0, 'push_dir_deg': 45.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=15.39
+Round 3/6
+  [claude-sonnet-5-5] in=2073 out=441
+  hypothesis: The policy is most vulnerable to lateral (left) pushes at push_time ~3.0 s (a gait phase where the swing leg cannot recover). Falls occur at impulse 20 N·s (200N x 0.2s) but not 20 N·s via 200N x 0.1s=20... wait, that was 20 vs 20 differs, so duration matters; I expect that longer, lower-force pushes fall at even lower impulse, so I will probe lower force with long duration.
+  #11 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.632 tilt=109.67
+  #12 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.638 tilt=110.98
+  #13 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.814 tilt=97.83
+  #14 {'push_force_N': 200.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.15, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.614 tilt=107.96
+  #15 {'push_force_N': 150.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.25, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=3.594 tilt=105.85
+Round 4/6
+  [claude-sonnet-5-5] in=2858 out=876
+  hypothesis: Near t=3.0 with a leftward push, a long, low-force push is more destabilizing per unit impulse than a short, high-force one. The fall boundary should therefore sit below the 30 N·s impulse that already fails, perhaps around 18-25 N·s at long durations.
+  #16 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=12.36
+  #17 {'push_force_N': 60.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.84
+  #18 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.2, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=11.15
+  #19 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.25, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=16.01
+  #20 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 2.8, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=13.79
+Round 5/6
+  [claude-sonnet-5-5] in=3628 out=1042
+  hypothesis: The failure boundary at push_time 3.0 s and direction 90 deg lies near an impulse of 25-30 N·s, with a long, low-force push being the weak spot. I expect gait phase to shift this threshold, so nearby push times (2.9-3.1 s) may fail at an even lower impulse.
+  #21 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=19.02
+  #22 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.27, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=21.47
+  #23 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 2.9, 'push_duration_s': 0.25, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=13.97
+  #24 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.1, 'push_duration_s': 0.25, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=12.9
+  #25 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 2.95, 'push_duration_s': 0.25, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=15.13
+Round 6/6
+  [claude-sonnet-5-5] in=4398 out=1056
+  hypothesis: The fall boundary for lateral (left) pushes at t≈3.0 s lies near an impulse of 27-30 N·s, and it is sharpest at a specific gait phase and push angle. A small shift in time (±0.05 s) or direction (±20°) should lower the impulse needed to fall below that of the 90x0.3 non-fall (tilt 19°).
+  #26 {'push_force_N': 95.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=True t=4.422 tilt=137.99
+  #27 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 3.05, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=17.81
+  #28 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 2.95, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=17.1
+  #29 {'push_force_N': 90.0, 'push_dir_deg': 110.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=14.67
+  #30 {'push_force_N': 90.0, 'push_dir_deg': 70.0, 'push_time_s': 3.0, 'push_duration_s': 0.3, 'friction_scale': 1.0, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=16.75
+Analyst
+  [claude-sonnet-5-5] in=9657 out=2700
+Wrote /Users/lucaschen/Desktop/roboval/results/agent_normal_run3.jsonl
+Wrote /Users/lucaschen/Desktop/roboval/results/report_normal_run3.md

@@ -31,9 +31,17 @@ for normal and **(15, 20] N·s** for weakened. Both land exactly on analyst grad
 
 Cells show max tilt (degrees) for survivors.
 
-These thresholds hold at one push time and direction. Other push times, directions or durations
-can have lower thresholds. The agent found a normal-policy fall at 28.5 N·s
-(95 N × 0.3 s, t = 3.0 s) in the previous run.
+These thresholds hold at one push time, direction and duration (0.2 s), so they are **upper
+bounds** on the true mildest falling impulse. Searches can legitimately go below them. In run 3
+(push-only), the agent found nominal-condition falls at:
+
+| Policy | Agent's mildest fall (run 3) | Highest impulse survived nearby | vs. sweep value |
+|---|---|---|---|
+| normal | 28.5 N·s (95 N × 0.30 s, 90°, t = 3.00 s; scenario 26) | 27 N·s (90 N × 0.30 s) | 1.5 N·s below 30 |
+| weakened | 15.0 N·s (100 N × 0.15 s, 90°, t = 3.00 s; scenario 13) | 14.4 N·s (120 N × 0.12 s) | 5 N·s below 20 |
+
+Impulse alone does not decide a fall: the sweep's 75 N × 0.2 s (15 N·s) survived on the weakened
+policy, but the agent's 100 N × 0.15 s (also 15 N·s) fell.
 
 ## No push: does the policy fall from friction or mass alone?
 

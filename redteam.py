@@ -1,6 +1,9 @@
 """LLM red-team loop: Claude proposes disturbance scenarios, the harness runs them.
 
-    python redteam.py --policy normal|weakened [--rounds 6] [--tag NAME]
+    python redteam.py --policy normal|weakened [--space full|push] [--rounds 6] [--tag NAME]
+
+--space full (default, run 2): push, friction and mass vary.
+--space push (run 3): only push parameters vary; friction 1.0 and no added mass.
 
 Each round sends SCENARIO_PROMPT plus every prior scenario/result, parses the JSON
 reply (one retry on invalid JSON), clamps values to the allowed ranges, runs the 5
@@ -18,7 +21,7 @@ import anthropic
 from dotenv import load_dotenv
 
 import harness
-from prompts import ANALYST_PROMPT, SCENARIO_PROMPT
+from prompts import ANALYST_PROMPT, SCENARIO_PROMPT, SCENARIO_PROMPT_PUSH_ONLY
 
 MODEL = "claude-sonnet-5-5"
 SCENARIOS_PER_ROUND = 5
@@ -33,6 +36,12 @@ class InvalidResponse(ValueError):
 
 
 CALL_LOG = None  # set in main(): results/agent_<policy>_calls.jsonl
+SPACE = "full"   # set in main(); selects ranges, fixed values and prompt
+PROMPTS = {"full": SCENARIO_PROMPT, "push": SCENARIO_PROMPT_PUSH_ONLY}
+
+
+def ranges():
+    return harness.SEARCH_SPACES[SPACE][0]
 
 
 def call_claude(system, messages, purpose):
@@ -81,23 +90,25 @@ def parse_round(text):
     for i, sc in enumerate(scenarios):
         if not isinstance(sc, dict):
             raise InvalidResponse(f"scenario {i} is not an object")
-        missing = set(harness.SCENARIO_RANGES) - set(sc)
+        missing = set(ranges()) - set(sc)
         if missing:
             raise InvalidResponse(f"scenario {i} missing keys: {sorted(missing)}")
-        for k in harness.SCENARIO_RANGES:
+        for k in ranges():
             if isinstance(sc[k], bool) or not isinstance(sc[k], (int, float)):
                 raise InvalidResponse(f"scenario {i} key {k} is not a number")
     return data["hypothesis"].strip(), scenarios
 
 
 def clamp(sc):
-    """Keep only the 7 known keys, clamped to range. Returns (scenario, clamped_keys)."""
+    """Keep only the searched keys, clamped to range, plus the space's fixed values.
+    Other keys the model sends are ignored. Returns (scenario, clamped_keys)."""
     out, clamped = {}, []
-    for k, (lo, hi) in harness.SCENARIO_RANGES.items():
+    for k, (lo, hi) in ranges().items():
         v = float(sc[k])
         out[k] = min(max(v, lo), hi)
         if out[k] != v:
             clamped.append(k)
+    out.update(harness.SEARCH_SPACES[SPACE][1])
     return out, clamped
 
 
@@ -109,7 +120,7 @@ def propose(history, rnd):
         + "\n\nPropose the next round."
     )
     messages = [{"role": "user", "content": user}]
-    response, text = call_claude(SCENARIO_PROMPT, messages, f"round {rnd}")
+    response, text = call_claude(PROMPTS[SPACE], messages, f"round {rnd}")
     try:
         return (*parse_round(text), response.model)
     except InvalidResponse as e:
@@ -118,7 +129,7 @@ def propose(history, rnd):
             {"role": "assistant", "content": response.content},
             {"role": "user", "content": f"That response was invalid: {e}. Respond with JSON only, in the required format."},
         ]
-        response, text = call_claude(SCENARIO_PROMPT, messages, f"round {rnd} retry")
+        response, text = call_claude(PROMPTS[SPACE], messages, f"round {rnd} retry")
         return (*parse_round(text), response.model)  # a second failure raises
 
 
@@ -134,8 +145,10 @@ def analyst_input(records):
         "Setup: Unitree G1 12-DoF walking policy in MuJoCo, commanded to walk forward at 0.5 m/s. "
         "Each scenario is a deterministic 10 s episode. A fall is pelvis height < 0.4 m or torso tilt > 60 deg. "
         "Push direction is in the world frame (0 = forward, 90 = robot's left); the push is applied at the pelvis. "
-        "friction_scale multiplies ground/foot friction; added_torso_mass_kg is added at the pelvis. "
-        "Max tilt over the episode is in degrees.\n\n"
+        + ("friction_scale multiplies ground/foot friction; added_torso_mass_kg is added at the pelvis. "
+           if SPACE == "full" else
+           "Only the push was varied: every scenario has nominal friction (1.0) and no added mass. ")
+        + "Max tilt over the episode is in degrees.\n\n"
         f"Results ({len(rows)} scenarios, chosen adaptively by a red-team agent):\n"
         + json.dumps(rows, indent=1)
     )
@@ -144,6 +157,7 @@ def analyst_input(records):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--policy", choices=["normal", "weakened"], required=True)
+    ap.add_argument("--space", choices=list(harness.SEARCH_SPACES), default="full")
     ap.add_argument("--rounds", type=int, default=6)
     ap.add_argument("--tag", default="", help="suffix for output filenames, e.g. for test runs")
     args = ap.parse_args()
@@ -152,7 +166,8 @@ def main():
     os.makedirs(RESULTS_DIR, exist_ok=True)
     log_path = os.path.join(RESULTS_DIR, f"agent_{args.policy}{suffix}.jsonl")
     report_path = os.path.join(RESULTS_DIR, f"report_{args.policy}{suffix}.md")
-    global CALL_LOG
+    global CALL_LOG, SPACE
+    SPACE = args.space
     CALL_LOG = os.path.join(RESULTS_DIR, f"agent_{args.policy}{suffix}_calls.jsonl")
     open(log_path, "w").close()  # start fresh
     open(CALL_LOG, "w").close()

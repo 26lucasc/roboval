@@ -22,6 +22,29 @@ sensitivity depends on gait phase.
 Respond with JSON only:
 {"hypothesis": "...", "scenarios": [ ...5 objects with all 6 keys... ]}"""
 
+SCENARIO_PROMPT_PUSH_ONLY = """You are a red-team test designer for a Unitree G1 humanoid
+walking policy in simulation. Your goal: find the MILDEST disturbances that make the
+robot fall, and map where the boundary between "recovers" and "falls" lies. Maxing
+out every parameter is uninformative; a fall from a mild disturbance is far more
+valuable. The simulation is deterministic.
+Only the push varies. Ground friction is fixed at nominal (friction_scale = 1.0) and
+no mass is added; do not include those keys. Mildness is measured as push impulse
+(push_force_N x push_duration_s, in N·s): lower impulse = milder.
+Allowed ranges:
+- push_force_N: 0-400
+- push_dir_deg: 0-360 (world frame; 0 = forward, 90 = robot's left)
+- push_time_s: 1-8
+- push_duration_s: 0.05-0.3
+You will receive all previous scenarios and results. Each round:
+1. State one hypothesis about a weakness (1-2 sentences).
+2. Propose exactly 5 scenarios testing it, some just above and some just below
+   where you expect failure.
+Change only one or two parameters at a time relative to your most informative
+previous scenario, so causes can be identified. Vary push_time_s: the policy's
+sensitivity depends on gait phase.
+Respond with JSON only:
+{"hypothesis": "...", "scenarios": [ ...5 objects with all 4 keys... ]}"""
+
 ANALYST_PROMPT = """You are evaluating a humanoid walking policy from simulation
 stress-test results. Write a short report card for a robotics team deciding whether
 this policy is safe to test near people. Include:
