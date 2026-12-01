@@ -46,6 +46,15 @@ VIDEOS = [
 ]
 
 
+# Editor's notes shown under a report card (the analyst's text itself is never edited).
+# Each note is only shown while its trigger text is still in the report.
+EDITOR_NOTES = {
+    "weakened": ("The grade is a floor on this search",
+                 "Note: the analyst wrote 'floor'; since the true minimum could be lower, this grade is "
+                 "actually a ceiling. Our claim verifier doesn't check wording, so this AI error slipped through."),
+}
+
+
 def load_jsonl(path):
     with open(path) as f:
         return [json.loads(line) for line in f if line.strip()]
@@ -145,7 +154,8 @@ def report_card(policy):
     return {"policy": policy, "grade": int(m.group(1)) if m else None,
             "grade_heading": re.sub(r"[*#]", "", gh or "").strip(),
             "grade_html": md_to_html(gb.strip()), "failures_html": md_to_html(fb.strip()),
-            "warning": warning, "warning_extra": extra}
+            "warning": warning, "warning_extra": extra,
+            "editor_note": EDITOR_NOTES[policy][1] if policy in EDITOR_NOTES and EDITOR_NOTES[policy][0] in md else None}
 
 
 # ---------------------------------------------------------------- data

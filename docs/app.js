@@ -36,6 +36,7 @@
         <details open><summary>Failure modes</summary><div class="body">${r.failures_html}</div></details>
         <div class="warning" role="note"><strong>⚠ Warning</strong>${esc(r.warning)}</div>
         ${r.warning_extra ? `<p class="bottom-line">${esc(r.warning_extra)}</p>` : ""}
+        ${r.editor_note ? `<p class="editor-note" role="note">${esc(r.editor_note)}</p>` : ""}
       </article>`).join("");
   }
 
