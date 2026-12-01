@@ -32,8 +32,11 @@ class InvalidResponse(ValueError):
     pass
 
 
-def call_claude(system, messages):
-    """One Messages API call. Returns (response, text)."""
+CALL_LOG = None  # set in main(): results/agent_<policy>_calls.jsonl
+
+
+def call_claude(system, messages, purpose):
+    """One Messages API call. Returns (response, text). Logs which model answered."""
     response = client.beta.messages.create(
         model=MODEL,
         max_tokens=16000,
@@ -50,7 +53,13 @@ def call_claude(system, messages):
         raise RuntimeError("response hit max_tokens")
     text = "".join(b.text for b in response.content if b.type == "text")
     u = response.usage
-    print(f"  [{response.model}] in={u.input_tokens} out={u.output_tokens}")
+    fell_back = response.model != MODEL or any(b.type == "fallback" for b in response.content)
+    print(f"  [{response.model}{' (FALLBACK)' if fell_back else ''}] in={u.input_tokens} out={u.output_tokens}")
+    if CALL_LOG:
+        with open(CALL_LOG, "a") as f:
+            f.write(json.dumps({"purpose": purpose, "requested_model": MODEL, "answered_by": response.model,
+                                "fallback": fell_back, "request_id": response._request_id,
+                                "input_tokens": u.input_tokens, "output_tokens": u.output_tokens}) + "\n")
     return response, text
 
 
@@ -92,25 +101,25 @@ def clamp(sc):
     return out, clamped
 
 
-def propose(history):
-    """Ask Claude for one round; retry once on invalid JSON."""
+def propose(history, rnd):
+    """Ask Claude for one round; retry once on invalid JSON. Returns (hypothesis, scenarios, model)."""
     user = (
         "Previous scenarios and results (empty on the first round):\n"
         + json.dumps(history, indent=1)
         + "\n\nPropose the next round."
     )
     messages = [{"role": "user", "content": user}]
-    response, text = call_claude(SCENARIO_PROMPT, messages)
+    response, text = call_claude(SCENARIO_PROMPT, messages, f"round {rnd}")
     try:
-        return parse_round(text)
+        return (*parse_round(text), response.model)
     except InvalidResponse as e:
         print(f"  invalid response ({e}); retrying once")
         messages += [
             {"role": "assistant", "content": response.content},
             {"role": "user", "content": f"That response was invalid: {e}. Respond with JSON only, in the required format."},
         ]
-        _, text = call_claude(SCENARIO_PROMPT, messages)
-        return parse_round(text)  # a second failure raises
+        response, text = call_claude(SCENARIO_PROMPT, messages, f"round {rnd} retry")
+        return (*parse_round(text), response.model)  # a second failure raises
 
 
 def analyst_input(records):
@@ -123,8 +132,8 @@ def analyst_input(records):
         "Setup: Unitree G1 12-DoF walking policy in MuJoCo, commanded to walk forward at 0.5 m/s. "
         "Each scenario is a deterministic 10 s episode. A fall is pelvis height < 0.4 m or torso tilt > 60 deg. "
         "Push direction is in the world frame (0 = forward, 90 = robot's left); the push is applied at the pelvis. "
-        "friction_scale multiplies ground/foot friction; added_torso_mass_kg is added at the pelvis; "
-        "action_delay_ms delays the policy's commands. Max tilt over the episode is in degrees.\n\n"
+        "friction_scale multiplies ground/foot friction; added_torso_mass_kg is added at the pelvis. "
+        "Max tilt over the episode is in degrees.\n\n"
         f"Results ({len(rows)} scenarios, chosen adaptively by a red-team agent):\n"
         + json.dumps(rows, indent=1)
     )
@@ -141,13 +150,16 @@ def main():
     os.makedirs(RESULTS_DIR, exist_ok=True)
     log_path = os.path.join(RESULTS_DIR, f"agent_{args.policy}{suffix}.jsonl")
     report_path = os.path.join(RESULTS_DIR, f"report_{args.policy}{suffix}.md")
+    global CALL_LOG
+    CALL_LOG = os.path.join(RESULTS_DIR, f"agent_{args.policy}{suffix}_calls.jsonl")
     open(log_path, "w").close()  # start fresh
+    open(CALL_LOG, "w").close()
 
     weakened = args.policy == "weakened"
     records, history = [], []
     for rnd in range(1, args.rounds + 1):
         print(f"Round {rnd}/{args.rounds}")
-        hypothesis, proposed = propose(history)
+        hypothesis, proposed, model = propose(history, rnd)
         print(f"  hypothesis: {hypothesis}")
         for raw in proposed:
             scenario, clamped = clamp(raw)
@@ -159,6 +171,7 @@ def main():
                 "scenario": scenario,
                 "result": result,
                 "policy": args.policy,
+                "model": model,
             }
             if clamped:
                 rec["clamped_keys"] = clamped
@@ -173,7 +186,7 @@ def main():
                   + (f" (clamped {clamped})" if clamped else ""))
 
     print("Analyst")
-    _, report = call_claude(ANALYST_PROMPT, [{"role": "user", "content": analyst_input(records)}])
+    _, report = call_claude(ANALYST_PROMPT, [{"role": "user", "content": analyst_input(records)}], "analyst")
     with open(report_path, "w") as f:
         f.write(report.strip() + "\n")
     print(f"Wrote {log_path}\nWrote {report_path}")

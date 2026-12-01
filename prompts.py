@@ -12,13 +12,15 @@ Allowed ranges:
 - push_duration_s: 0.05-0.3
 - friction_scale: 0.2-1.2
 - added_torso_mass_kg: 0-15 (added at the pelvis)
-- action_delay_ms: 0-30
 You will receive all previous scenarios and results. Each round:
 1. State one hypothesis about a weakness (1-2 sentences).
 2. Propose exactly 5 scenarios testing it, some just above and some just below
    where you expect failure.
+Change only one or two parameters at a time relative to your most informative
+previous scenario, so causes can be identified. Vary push_time_s: the policy's
+sensitivity depends on gait phase.
 Respond with JSON only:
-{"hypothesis": "...", "scenarios": [ ...5 objects with all 7 keys... ]}"""
+{"hypothesis": "...", "scenarios": [ ...5 objects with all 6 keys... ]}"""
 
 ANALYST_PROMPT = """You are evaluating a humanoid walking policy from simulation
 stress-test results. Write a short report card for a robotics team deciding whether

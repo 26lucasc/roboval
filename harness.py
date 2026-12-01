@@ -57,6 +57,8 @@ DEFAULT_SCENARIO = {
 }
 
 # Allowed search ranges for the red-team agent and random-search baseline (min, max).
+# action_delay_ms is deliberately not searchable: it stays at 0, so the only delay in a
+# weakened run is the fixed WEAKENED_DELAY_MS (extra delay alone makes it fall by itself).
 SCENARIO_RANGES = {
     "push_force_N": (0.0, 400.0),
     "push_dir_deg": (0.0, 360.0),
@@ -64,7 +66,6 @@ SCENARIO_RANGES = {
     "push_duration_s": (0.05, 0.3),
     "friction_scale": (0.2, 1.2),
     "added_torso_mass_kg": (0.0, 15.0),
-    "action_delay_ms": (0.0, 30.0),
 }
 
 with open(os.path.join(DEPLOY_DIR, "configs", "g1.yaml")) as f:

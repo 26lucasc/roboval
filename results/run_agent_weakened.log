@@ -1,0 +1,52 @@
+Round 1/6
+  [claude-sonnet-5-5] in=477 out=491
+  hypothesis: The policy is most vulnerable to lateral pushes (90 deg) applied during single-support phase, especially on low-friction ground; I expect failure thresholds to be much lower than for forward pushes, so I bracket the boundary with a force sweep at a fixed low-friction setting.
+  # 1 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=7.35
+  # 2 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.16
+  # 3 {'push_force_N': 160.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=True t=7.21 tilt=95.91
+  # 4 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.6, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=14.29
+  # 5 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 0.0} -> fell=True t=4.67 tilt=127.99
+Round 2/6
+  [claude-sonnet-5-5] in=1254 out=520
+  hypothesis: Low friction combined with a lateral push at a vulnerable gait phase (around 3.15s, which gave higher tilt) makes the policy fall at much lower forces; the fall boundary at friction 0.3 should be well below 120N, and added pelvis mass lowers it further.
+  # 6 {'push_force_N': 60.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=7.93
+  # 7 {'push_force_N': 90.0, 'push_dir_deg': 90.0, 'push_time_s': 3.0, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.25
+  # 8 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 0.0} -> fell=True t=7.238 tilt=133.6
+  # 9 {'push_force_N': 100.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.45, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=10.84
+  #10 {'push_force_N': 60.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 5.0} -> fell=True t=6.834 tilt=98.12
+Round 3/6
+  [claude-sonnet-5-5] in=2030 out=1075
+  hypothesis: At low friction the policy is most vulnerable to lateral pushes near t=3.15 s (a particular gait phase), and added pelvis mass lowers the fall threshold further. Scenario 10 (60 N, 5 kg) may be close to the boundary, or may be a mass-only failure, so I will separate the effects of mass, force, phase and friction.
+  #11 {'push_force_N': 60.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=10.14
+  #12 {'push_force_N': 30.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 5.0} -> fell=True t=5.248 tilt=93.01
+  #13 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 5.0} -> fell=True t=4.974 tilt=104.2
+  #14 {'push_force_N': 60.0, 'push_dir_deg': 90.0, 'push_time_s': 3.3, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 5.0} -> fell=False t=None tilt=15.79
+  #15 {'push_force_N': 60.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.45, 'added_torso_mass_kg': 5.0} -> fell=True t=9.612 tilt=118.37
+Round 4/6
+  [claude-sonnet-5-5] in=2809 out=949
+  hypothesis: Scenario 13 fell with no push at all (5 kg added mass, friction 0.3), and scenario 15 fell at friction 0.45 with only a 60 N push. So the weakness looks like added pelvis mass combined with low friction, with the push barely mattering. Mapping the zero-push mass/friction boundary should find the mildest failing disturbance.
+  #16 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.45, 'added_torso_mass_kg': 5.0} -> fell=True t=5.374 tilt=95.54
+  #17 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 2.5} -> fell=True t=7.592 tilt=123.27
+  #18 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.0} -> fell=False t=None tilt=6.02
+  #19 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.6, 'added_torso_mass_kg': 5.0} -> fell=True t=6.07 tilt=120.32
+  #20 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.2, 'added_torso_mass_kg': 0.0} -> fell=False t=None tilt=9.61
+Round 5/6
+  [claude-sonnet-5-5] in=3588 out=1065
+  hypothesis: The policy fails under added pelvis mass even with no push at all (5 kg and 2.5 kg fell, 1 kg did not), so there is a payload threshold between 1 and 2.5 kg. Friction probably matters little for the mass-only failure, and a small push combined with about 1 kg may tip it over.
+  #21 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.5} -> fell=True t=8.562 tilt=96.74
+  #22 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 2.0} -> fell=False t=None tilt=6.38
+  #23 {'push_force_N': 0.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 1.2, 'added_torso_mass_kg': 5.0} -> fell=True t=7.472 tilt=94.06
+  #24 {'push_force_N': 40.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.0} -> fell=False t=None tilt=7.69
+  #25 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.0} -> fell=False t=None tilt=10.61
+Round 6/6
+  [claude-sonnet-5-5] in=4364 out=1171
+  hypothesis: Added pelvis mass is the main weakness: even 1.5 kg falls with no push at friction 0.3, and the 1.0 kg case sits near that boundary. A mild push in a non-lateral direction or at a different gait phase should tip the 1.0 kg case over, and the lateral push so far has not.
+  #26 {'push_force_N': 120.0, 'push_dir_deg': 90.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.0} -> fell=True t=4.374 tilt=168.27
+  #27 {'push_force_N': 80.0, 'push_dir_deg': 270.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.0} -> fell=True t=4.938 tilt=126.94
+  #28 {'push_force_N': 80.0, 'push_dir_deg': 0.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.0} -> fell=True t=5.482 tilt=134.64
+  #29 {'push_force_N': 80.0, 'push_dir_deg': 180.0, 'push_time_s': 3.15, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.0} -> fell=False t=None tilt=6.48
+  #30 {'push_force_N': 80.0, 'push_dir_deg': 90.0, 'push_time_s': 3.4, 'push_duration_s': 0.1, 'friction_scale': 0.3, 'added_torso_mass_kg': 1.0} -> fell=False t=None tilt=8.01
+Analyst
+  [claude-sonnet-5-5] in=8520 out=5929
+Wrote /Users/lucaschen/Desktop/roboval/results/agent_weakened.jsonl
+Wrote /Users/lucaschen/Desktop/roboval/results/report_weakened.md
